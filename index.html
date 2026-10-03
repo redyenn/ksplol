@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Team Draw Globe</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #050b18; overflow: hidden;
+                 font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
+    #globe { width: 100%; height: 100%; }
+    #label { position: fixed; left: 0; right: 0; bottom: 8%; text-align: center; color: #fff; pointer-events: none; }
+    #name { font-size: clamp(2rem, 6vw, 4rem); font-weight: 700; min-height: 1.2em; }
+    #hint { margin-top: 8px; opacity: .6; font-size: 1rem; }
+    #rounds { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 5; pointer-events: none; }
+    #rounds span { padding: 9px 20px; border-radius: 8px; font-size: 1rem; font-weight: 600; color: #fff;
+                   border: 1px solid rgba(255,255,255,.3); background: rgba(10, 20, 40, .75); }
+    #rounds span.active { background: #ffc828; color: #111; border-color: #ffc828; }
+    .panel { position: fixed; top: 20px; color: #fff; background: rgba(10, 20, 40, .75);
+             border: 1px solid rgba(255,255,255,.15); border-radius: 10px; padding: 14px 16px; }
+    .panel h2 { margin: 0 0 10px; font-size: 1rem; font-weight: 600; }
+    #panel { left: 20px; width: 430px; max-height: calc(100% - 40px); overflow-y: auto; }
+    #poolPanel { right: 20px; width: 190px; max-height: calc(100% - 40px); overflow-y: auto; }
+    #board { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    #board th { text-align: left; font-weight: 600; opacity: .6; padding: 4px 6px; font-size: .8rem; }
+    #board td { padding: 6px; border-top: 1px solid rgba(255,255,255,.08); vertical-align: middle; }
+    #board tr.current td { background: rgba(255, 200, 40, .18); }
+    #board .who { font-weight: 600; }
+    #board .tag { margin-left: 6px; font-size: .65rem; padding: 1px 6px; border-radius: 999px; background: rgba(90,160,255,.35); }
+    #board .cell { display: flex; align-items: center; gap: 6px; font-weight: 600; color: #ffc828; }
+    #board .cell img { width: 22px; height: 22px; object-fit: contain; }
+    #board .empty { opacity: .3; }
+    #pairsSummary { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.15); font-size: .9rem; line-height: 1.6; }
+    #pairsSummary .duo { color: #ffc828; font-weight: 600; }
+    #pairsSummary .solo { opacity: .7; }
+    #reset { margin-top: 12px; width: 100%; padding: 8px; border-radius: 6px; cursor: pointer;
+             border: 1px solid rgba(255,255,255,.3); background: transparent; color: #fff; font-size: .9rem; }
+    #reset:hover { background: rgba(255,255,255,.1); }
+    #poolList { list-style: none; margin: 0; padding: 0; }
+    #poolList li { display: flex; align-items: center; gap: 10px; padding: 4px; font-weight: 600; }
+    #poolList img { width: 26px; height: 26px; object-fit: contain; }
+    .pin { width: 108px; height: 108px; pointer-events: none; color: #fff; font-weight: 700; font-size: 14px;
+           text-align: center; transition: opacity .2s; filter: drop-shadow(0 1px 3px rgba(0,0,0,.8)); }
+    .pin img { width: 100%; height: 100%; object-fit: contain; }
+    @media (max-width: 900px) { #poolPanel { display: none; } #panel { width: auto; right: 20px; top: 70px; } }
+    #reveal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+              flex-direction: column; background: rgba(5, 11, 24, .82); color: #fff; z-index: 10;
+              cursor: pointer; text-align: center; }
+    #reveal.show { display: flex; }
+    #revealLogo { max-width: min(320px, 60vw); max-height: 36vh; margin-bottom: 20px; animation: pop .6s cubic-bezier(.2, 1.6, .4, 1); }
+    #revealFallback { display: none; font-size: clamp(4rem, 14vw, 9rem); font-weight: 900; margin-bottom: 10px; animation: pop .6s cubic-bezier(.2, 1.6, .4, 1); }
+    #revealText { font-size: clamp(2rem, 7vw, 4.5rem); font-weight: 800; animation: pop .6s .1s backwards; }
+    #revealSub { margin-top: 10px; font-size: clamp(1.1rem, 3vw, 1.8rem); font-weight: 600; color: #ffc828; min-height: 1.3em; }
+    #coin { display: none; width: 84px; height: 84px; border-radius: 50%; margin-top: 16px; align-items: center; justify-content: center;
+            background: radial-gradient(circle at 30% 30%, #ffe27a, #c8921a); color: #3a2a00; font-weight: 800;
+            box-shadow: 0 4px 14px rgba(0,0,0,.5); }
+    #coin.show { display: flex; }
+    #coin.flip { animation: coinflip 1.6s ease-in-out; }
+    @keyframes coinflip { 50% { transform: rotateY(1080deg) translateY(-50px); } to { transform: rotateY(2160deg); } }
+    .confetti { position: absolute; top: -20px; width: 10px; height: 16px; opacity: .9; animation: fall linear forwards; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+    @keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
+    #wheelOverlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+                    background: rgba(5, 11, 24, .94); z-index: 20; color: #fff; overflow-y: auto; }
+    #wheelOverlay.show { display: flex; }
+    #wheelCard { text-align: center; max-width: 94vw; padding: 20px 0; }
+    #wheelCard h2 { margin: 0 0 14px; font-size: clamp(1.3rem, 3vw, 1.9rem); }
+    #wheelWrap { position: relative; width: min(460px, 80vw); margin: 0 auto; }
+    #wheelCanvas { width: 100%; height: auto; display: block; }
+    #wheelPointer { position: absolute; top: -4px; left: 50%; transform: translateX(-50%); width: 0; height: 0;
+                    border-left: 14px solid transparent; border-right: 14px solid transparent;
+                    border-top: 28px solid #ffc828; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+    #wheelPicked { margin: 16px 0 6px; min-height: 36px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .chip { padding: 6px 14px; border-radius: 999px; background: rgba(255,200,40,.18); border: 1px solid rgba(255,200,40,.6); font-weight: 600; }
+    #wheelActions { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
+    #wheelActions button { padding: 10px 26px; border-radius: 8px; font-size: 1.05rem; font-weight: 700; cursor: pointer;
+                           border: 1px solid rgba(255,255,255,.3); background: transparent; color: #fff; }
+    #wheelActions button:disabled { opacity: .4; cursor: default; }
+    #wheelActions #wheelSpin { background: #ffc828; color: #111; border-color: #ffc828; }
+    #duoResult { margin-top: 18px; font-size: clamp(1.2rem, 3vw, 1.8rem); font-weight: 700; line-height: 1.6; }
+    #duoResult .duo { color: #ffc828; }
+    #duoResult .solo { font-size: .9rem; font-weight: 500; opacity: .75; }
+  </style>
+</head>
+<body>
+  <div id="globe"></div>
+  <div id="rounds"></div>
+
+  <div id="reveal">
+    <img id="revealLogo" alt="" />
+    <div id="revealFallback"></div>
+    <div id="revealText"></div>
+    <div id="revealSub"></div>
+    <div id="coin"></div>
+  </div>
+
+  <div id="wheelOverlay">
+    <div id="wheelCard">
+      <h2 id="wheelTitle"></h2>
+      <div id="wheelWrap">
+        <canvas id="wheelCanvas" width="460" height="460"></canvas>
+        <div id="wheelPointer"></div>
+      </div>
+      <div id="wheelPicked"></div>
+      <div id="wheelActions">
+        <button id="wheelSpin">Spin</button>
+        <button id="wheelClose" hidden>Continue</button>
+      </div>
+      <div id="duoResult"></div>
+    </div>
+  </div>
+
+  <div id="panel" class="panel">
+    <table id="board">
+      <thead><tr><th>Player</th><th>Wildcard</th><th>Western</th><th>Eastern</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div id="pairsSummary"></div>
+    <button id="reset">Reset all</button>
+  </div>
+
+  <div id="poolPanel" class="panel">
+    <h2>Available teams</h2>
+    <ul id="poolList"></ul>
+  </div>
+
+  <div id="label">
+    <div id="name"></div>
+    <div id="hint"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/globe.gl@2.33.1/dist/globe.gl.min.js"></script>
+  <script>
+    const DATA_URL = 'https://cdn.jsdelivr.net/gh/vasturiano/globe.gl@master/example/datasets/ne_110m_admin_0_countries.geojson';
+    const nameEl = document.getElementById('name');
+    const hintEl = document.getElementById('hint');
+
+    const PEOPLE = ['Redyen', 'Raven', 'Metrospace', 'Atomz', 'Darkflame', 'Fabled', 'VirginSama'];
+
+    const REGION_COUNTRIES = {
+      'USA': ['United States of America'], 'Mexico': ['Mexico'], 'Germany': ['Germany'], 'France': ['France'],
+      'Spain': ['Spain'], 'South Korea': ['South Korea'], 'China': ['China'],
+      'Brazil': ['Brazil'], 'Vietnam': ['Vietnam'], 'Taiwan': ['Taiwan']
+    };
+    const FIXED_LANDING = {};
+    const PIN_OFFSET = { 'South Korea': { lat: 0, lng: 3 } };
+    const PIN_SPACING = 8;
+
+    const ROUNDS = {
+      'Round 1': {
+        folder: 'pool3',
+        teams: { LOS: ['Brazil'], LOUD: ['Brazil'], TSW: ['Vietnam'], CTBC: ['Taiwan'], MVK: ['Vietnam'] }
+      },
+      'Round 2': {
+        folder: 'pool1',
+        teams: {
+          TL: ['USA'], C9: ['USA'], Lyon: ['Mexico'], G2: ['Germany'], KC: ['France'], MKOI: ['Spain'],
+          DK: ['South Korea'], IG: ['China'], BLG: ['China'], AL: ['China'], TES: ['China'],
+          T1: ['South Korea'], GenG: ['South Korea'], HLE: ['South Korea']
+        }
+      }
+    };
+
+    const WESTERN = ['TL', 'C9', 'Lyon', 'G2', 'KC', 'MKOI'];
+    const KOREAN = ['DK', 'T1', 'GenG', 'HLE'];
+    const CHINESE = ['IG', 'BLG', 'AL', 'TES'];
+    const COIN_TEAMS = ['DK', 'IG'];
+    const SLOT_LABEL = { west: 'Western', east: 'Eastern' };
+
+    const FILE_NAMES = {};
+
+    const COUNTRY_TO_REGION = {};
+    Object.entries(REGION_COUNTRIES).forEach(([r, list]) => list.forEach(c => { COUNTRY_TO_REGION[c] = r; }));
+
+    const table = {};
+    PEOPLE.forEach(p => { table[p] = { wild: null, west: null, east: null }; });
+    let duos = null;
+    let curRound = 'Round 1';
+    let advancePending = null;
+    let winnerRegions = new Set();
+    let spinning = false;
+    let allCountries = [];
+    let countries = [];
+    const landing = {};
+    const pins = {};
+
+    const teamRegions = t => ROUNDS[curRound].teams[t];
+    const roundRegions = () => [...new Set(Object.values(ROUNDS[curRound].teams).flat())];
+    const takenTeams = () => PEOPLE.flatMap(p => [table[p].wild, table[p].west, table[p].east]).filter(Boolean);
+    const remainingTeams = () => Object.keys(ROUNDS[curRound].teams).filter(t => !takenTeams().includes(t));
+    const remainingRegions = () => [...new Set(remainingTeams().flatMap(teamRegions))];
+    const partnerOf = p => { const d = (duos || []).find(x => x.includes(p)); return d ? d.find(x => x !== p) : null; };
+    const nextPlayer = () => curRound === 'Round 1'
+      ? PEOPLE.find(p => !table[p].wild)
+      : PEOPLE.find(p => !table[p].west || !table[p].east);
+    const isDone = () => !nextPlayer();
+    const logoUrlFor = (round, team) =>
+      ROUNDS[round].folder + '/' + (FILE_NAMES[team] || team.toLowerCase().replace(/[^a-z0-9]/g, '')) + '.png';
+    const logoUrl = team => logoUrlFor(curRound, team);
+
+    function conflict(a, b) {
+      return (a === 'DK' && KOREAN.includes(b)) || (b === 'DK' && KOREAN.includes(a)) ||
+             (a === 'IG' && CHINESE.includes(b)) || (b === 'IG' && CHINESE.includes(a));
+    }
+
+    const luckyUsed = () => PEOPLE.some(p => COIN_TEAMS.includes(table[p].west));
+
+    function validPlacement(p, slot, team) {
+      const row = table[p];
+      if (row[slot]) return false;
+      const other = row[slot === 'west' ? 'east' : 'west'];
+      if (other && conflict(team, other)) return false;
+      if (slot === 'west') return WESTERN.includes(team) || (COIN_TEAMS.includes(team) && !luckyUsed());
+      return !WESTERN.includes(team);
+    }
+
+    function feasible() {
+      const rem = remainingTeams();
+      const lucky = PEOPLE.find(p => COIN_TEAMS.includes(table[p].west));
+      if (lucky) {
+        const lt = table[lucky].west;
+        return !!table[lucky].east || rem.some(t => !WESTERN.includes(t) && !conflict(lt, t));
+      }
+      return PEOPLE.filter(p => !table[p].west).some(p => COIN_TEAMS.some(lt => rem.includes(lt) &&
+        (table[p].east ? !conflict(lt, table[p].east)
+                       : rem.some(t => t !== lt && !WESTERN.includes(t) && !conflict(lt, t)))));
+    }
+
+    function round2Options(p) {
+      const out = [];
+      for (const t of remainingTeams()) {
+        const slots = WESTERN.includes(t) ? ['west'] : COIN_TEAMS.includes(t) ? ['east', 'west'] : ['east'];
+        for (const s of slots) {
+          if (!validPlacement(p, s, t)) continue;
+          table[p][s] = t;
+          const ok = feasible();
+          table[p][s] = null;
+          if (ok) out.push({ team: t, slot: s });
+        }
+      }
+      return out;
+    }
+
+    const globe = Globe()(document.getElementById('globe'))
+      .globeImageUrl('https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-blue-marble.jpg')
+      .bumpImageUrl('https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-topology.png')
+      .backgroundColor('#050b18')
+      .polygonCapColor(d => winnerRegions.has(d.region) ? 'rgba(255, 200, 40, 0.85)'
+        : !remainingRegions().includes(d.region) ? 'rgba(80, 200, 120, 0.4)'
+        : 'rgba(90, 160, 255, 0.25)')
+      .polygonSideColor(() => 'rgba(0, 0, 0, 0)')
+      .polygonStrokeColor(() => 'rgba(255, 255, 255, 0.25)')
+      .polygonAltitude(d => winnerRegions.has(d.region) ? 0.04 : 0.005)
+      .htmlLat(d => d.lat)
+      .htmlLng(d => d.lng)
+      .htmlAltitude(0.02)
+      .htmlElement(d => pinEl(d))
+      .onZoom(pov => updatePinVisibility(pov))
+      .onGlobeClick(spin)
+      .onPolygonClick(spin);
+
+    globe.pointOfView({ lat: 20, lng: 0, altitude: 2.4 });
+    globe.controls().autoRotate = true;
+    globe.controls().autoRotateSpeed = 0.4;
+
+    fetch(DATA_URL)
+      .then(r => r.json())
+      .then(geo => {
+        allCountries = geo.features.filter(f => COUNTRY_TO_REGION[f.properties.ADMIN]);
+        allCountries.forEach(f => { f.region = COUNTRY_TO_REGION[f.properties.ADMIN]; });
+        for (const r of Object.keys(REGION_COUNTRIES)) {
+          landing[r] = FIXED_LANDING[r] || countryCenter(allCountries.find(f => f.region === r));
+        }
+        applyRound();
+      })
+      .catch(() => { hintEl.textContent = 'Could not load country data. Check your internet connection.'; });
+
+    function countryCenter(feature) {
+      const g = feature.geometry;
+      const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+      let best = null, bestArea = -1;
+      for (const poly of polys) {
+        const ring = poly[0];
+        const lngs = ring.map(p => p[0]), lats = ring.map(p => p[1]);
+        const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+        const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+        const area = (maxLng - minLng) * (maxLat - minLat);
+        if (area > bestArea) { bestArea = area; best = { lng: (minLng + maxLng) / 2, lat: (minLat + maxLat) / 2 }; }
+      }
+      return best;
+    }
+
+    function renderTabs() {
+      const box = document.getElementById('rounds');
+      box.innerHTML = '';
+      Object.keys(ROUNDS).forEach(name => {
+        const s = document.createElement('span');
+        s.textContent = name;
+        if (name === curRound) s.className = 'active';
+        box.appendChild(s);
+      });
+    }
+
+    function setRound(name) {
+      if (spinning || name === curRound) return;
+      curRound = name;
+      hideReveal();
+      winnerRegions = new Set();
+      nameEl.textContent = '';
+      applyRound();
+    }
+
+    function applyRound() {
+      countries = allCountries.filter(f => roundRegions().includes(f.region));
+      globe.polygonsData(countries);
+      renderTabs();
+      renderTable();
+      renderPool();
+      refreshPins();
+    }
+
+    function logoImg(team, round = curRound) {
+      const img = document.createElement('img');
+      img.src = logoUrlFor(round, team);
+      img.alt = '';
+      img.addEventListener('error', () => img.remove());
+      return img;
+    }
+
+    function cell(team, round) {
+      const td = document.createElement('td');
+      if (!team) { td.className = 'empty'; td.textContent = '-'; return td; }
+      const d = document.createElement('div');
+      d.className = 'cell';
+      d.append(logoImg(team, round), team);
+      td.appendChild(d);
+      return td;
+    }
+
+    function renderTable() {
+      const body = document.querySelector('#board tbody');
+      body.innerHTML = '';
+      const cur = duos ? nextPlayer() : null;
+      PEOPLE.forEach(p => {
+        const tr = document.createElement('tr');
+        if (p === cur) tr.className = 'current';
+        const who = document.createElement('td');
+        who.className = 'who';
+        who.textContent = p;
+        if (partnerOf(p)) {
+          const tag = document.createElement('span');
+          tag.className = 'tag';
+          tag.textContent = 'duo';
+          who.appendChild(tag);
+        }
+        tr.append(who, cell(table[p].wild, 'Round 1'), cell(table[p].west, 'Round 2'), cell(table[p].east, 'Round 2'));
+        body.appendChild(tr);
+      });
+    }
+
+    function renderPool() {
+      const ul = document.getElementById('poolList');
+      ul.innerHTML = '';
+      remainingTeams().forEach(team => {
+        const li = document.createElement('li');
+        li.append(logoImg(team), team);
+        ul.appendChild(li);
+      });
+    }
+
+    function pinEl(d) {
+      if (!pins[d.key]) {
+        const el = document.createElement('div');
+        el.className = 'pin';
+        const img = document.createElement('img');
+        img.src = logoUrlFor(d.round, d.team);
+        img.alt = d.team;
+        img.addEventListener('error', () => { el.textContent = d.team; });
+        el.appendChild(img);
+        pins[d.key] = el;
+      }
+      return pins[d.key];
+    }
+
+    function pinData() {
+      const out = [];
+      for (const region of roundRegions()) {
+        const teams = remainingTeams().filter(t => teamRegions(t).includes(region));
+        const n = teams.length;
+        const radius = (PIN_SPACING / 2) * (n > 2 ? 1.5 : 1);
+        const off = PIN_OFFSET[region] || { lat: 0, lng: 0 };
+        const c = { lat: landing[region].lat + off.lat, lng: landing[region].lng + off.lng };
+        teams.forEach((team, i) => {
+          let dLat = 0, dLng = 0;
+          if (n > 1) {
+            const a = Math.PI / 2 + i * 2 * Math.PI / n;
+            dLat = radius * Math.sin(a);
+            dLng = radius * Math.cos(a) / Math.max(Math.cos(c.lat * Math.PI / 180), 0.3);
+          }
+          out.push({ key: curRound + '|' + team + '|' + region, round: curRound, team, region, lat: c.lat + dLat, lng: c.lng + dLng });
+        });
+      }
+      return out;
+    }
+
+    function refreshPins() {
+      if (!allCountries.length) return;
+      const data = pinData();
+      data.forEach(d => { const el = pinEl(d); el._lat = d.lat; el._lng = d.lng; });
+      globe.htmlElementsData(data);
+      updatePinVisibility(globe.pointOfView());
+    }
+
+    function updatePinVisibility(pov) {
+      const rad = Math.PI / 180;
+      for (const el of Object.values(pins)) {
+        if (el._lat === undefined) continue;
+        const cosD = Math.sin(pov.lat * rad) * Math.sin(el._lat * rad) +
+                     Math.cos(pov.lat * rad) * Math.cos(el._lat * rad) * Math.cos((pov.lng - el._lng) * rad);
+        el.style.opacity = cosD > 0.25 ? 1 : 0;
+      }
+    }
+
+    const SPIN_SECONDS = 10;
+    const SPIN_TURNS = 4;
+    const easeOut = t => 1 - Math.pow(1 - t, 5);
+    const pickOne = arr => arr[Math.floor(Math.random() * arr.length)];
+
+    function spin() {
+      if (spinning || !duos || !countries.length || isDone()) return;
+      const person = nextPlayer();
+      let region, team, slot = 'wild', coin = null;
+
+      if (curRound === 'Round 1') {
+        region = pickOne(remainingRegions());
+        team = pickOne(remainingTeams().filter(t => teamRegions(t).includes(region)));
+      } else {
+        const opts = round2Options(person);
+        if (!opts.length) { alert('No legal team left for ' + person + '. Press Reset all.'); return; }
+        region = pickOne([...new Set(opts.map(o => teamRegions(o.team)[0]))]);
+        team = pickOne([...new Set(opts.filter(o => teamRegions(o.team)[0] === region).map(o => o.team))]);
+        const slots = opts.filter(o => o.team === team).map(o => o.slot);
+        slot = slots[0];
+        if (COIN_TEAMS.includes(team)) {
+          const want = Math.random() < 0.5 ? 'east' : 'west';
+          const forced = !slots.includes(want);
+          slot = forced ? slots[0] : want;
+          coin = { pool: slot === 'east' ? 1 : 2, forced };
+        }
+      }
+
+      spinning = true;
+      globe.controls().autoRotate = false;
+      winnerRegions = new Set();
+      globe.polygonsData(countries);
+      nameEl.textContent = '';
+
+      const target = landing[region];
+      const start = globe.pointOfView();
+      const t0 = performance.now();
+      const dLng = ((target.lng - start.lng) % 360 + 360) % 360 + SPIN_TURNS * 360;
+
+      function frame(now) {
+        const t = Math.min((now - t0) / (SPIN_SECONDS * 1000), 1);
+        const e = easeOut(t);
+        globe.pointOfView({
+          lat: start.lat + (target.lat - start.lat) * e,
+          lng: start.lng + dLng * e,
+          altitude: 2.4 - 1.0 * e
+        });
+        updatePinVisibility(globe.pointOfView());
+        if (t < 1) { requestAnimationFrame(frame); return; }
+
+        winnerRegions = new Set(teamRegions(team));
+        let text = team + ' ' + person;
+        if (curRound === 'Round 1') {
+          table[person].wild = team;
+          const partner = partnerOf(person);
+          if (partner) { table[partner].wild = team; text += ' + ' + partner; }
+        } else {
+          table[person][slot] = team;
+        }
+        globe.polygonsData(countries);
+        spinning = false;
+        renderTable();
+        renderPool();
+        refreshPins();
+        if (isDone() && curRound === 'Round 1') advancePending = 'Round 2';
+        reveal(text, team, slot === 'wild' ? 'Wildcard' : SLOT_LABEL[slot], coin);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    const revealEl = document.getElementById('reveal');
+    const logoEl = document.getElementById('revealLogo');
+    const fallbackEl = document.getElementById('revealFallback');
+    const subEl = document.getElementById('revealSub');
+    const coinEl = document.getElementById('coin');
+    let revealTimer = null, coinTimer = null;
+
+    logoEl.addEventListener('error', () => { logoEl.style.display = 'none'; fallbackEl.style.display = 'block'; });
+
+    function reveal(text, team, slotName, coin) {
+      fallbackEl.textContent = team;
+      fallbackEl.style.display = 'none';
+      logoEl.style.display = 'block';
+      logoEl.src = logoUrl(team);
+      document.getElementById('revealText').textContent = text;
+      clearTimeout(coinTimer);
+      coinEl.className = '';
+      subEl.textContent = '';
+      if (coin) {
+        coinEl.textContent = '?';
+        coinEl.className = 'show flip';
+        coinTimer = setTimeout(() => {
+          coinEl.classList.remove('flip');
+          coinEl.textContent = 'Pool ' + coin.pool;
+          subEl.textContent = 'Pool ' + coin.pool + ' = ' + slotName + (coin.forced ? ' (only open slot)' : '');
+        }, 1600);
+      } else {
+        subEl.textContent = slotName;
+      }
+      revealEl.querySelectorAll('.confetti').forEach(c => c.remove());
+      const colors = ['#ffffff', '#ffc828', '#5aa0ff', '#50c878', '#ff5a7a'];
+      for (let i = 0; i < 90; i++) {
+        const c = document.createElement('span');
+        c.className = 'confetti';
+        c.style.left = Math.random() * 100 + '%';
+        c.style.background = colors[i % colors.length];
+        c.style.animationDuration = 2.5 + Math.random() * 2.5 + 's';
+        c.style.animationDelay = Math.random() * 1.5 + 's';
+        revealEl.appendChild(c);
+      }
+      revealEl.classList.add('show');
+      clearTimeout(revealTimer);
+      revealTimer = setTimeout(hideReveal, coin ? 10000 : 8000);
+    }
+
+    function hideReveal() {
+      revealEl.classList.remove('show');
+      clearTimeout(revealTimer);
+      if (advancePending) { const r = advancePending; advancePending = null; setRound(r); }
+    }
+    revealEl.addEventListener('click', hideReveal);
+
+    const PICK_COUNT = Math.min(4, PEOPLE.length);
+    const WHEEL_SECONDS = 6;
+    const WHEEL_TURNS = 5;
+    const TAU = Math.PI * 2;
+
+    let picked = [];
+    let wheelNames = [...PEOPLE];
+    let wheelRot = 0;
+    let wheelSpinning = false;
+
+    const wheelOverlay = document.getElementById('wheelOverlay');
+    const wheelCanvas = document.getElementById('wheelCanvas');
+    const spinBtn = document.getElementById('wheelSpin');
+    const closeBtn = document.getElementById('wheelClose');
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function drawWheel() {
+      const g = wheelCanvas.getContext('2d');
+      const R = wheelCanvas.width / 2;
+      g.clearRect(0, 0, wheelCanvas.width, wheelCanvas.height);
+      const n = wheelNames.length;
+      if (!n) return;
+      const s = TAU / n;
+      const fontPx = Math.max(14, Math.min(24, 180 / n));
+      for (let i = 0; i < n; i++) {
+        const a0 = wheelRot + i * s;
+        g.beginPath();
+        g.moveTo(R, R);
+        g.arc(R, R, R - 6, a0, a0 + s);
+        g.closePath();
+        g.fillStyle = 'hsl(' + ((i * 360 / n) % 360) + ' 65% ' + (i % 2 ? 40 : 48) + '%)';
+        g.fill();
+        g.strokeStyle = '#050b18';
+        g.lineWidth = 3;
+        g.stroke();
+        g.save();
+        g.translate(R, R);
+        g.rotate(a0 + s / 2);
+        g.textAlign = 'right';
+        g.fillStyle = '#fff';
+        g.font = 'bold ' + fontPx + 'px system-ui, sans-serif';
+        g.fillText(wheelNames[i], R - 28, fontPx / 3);
+        g.restore();
+      }
+      g.beginPath();
+      g.arc(R, R, 18, 0, TAU);
+      g.fillStyle = '#050b18';
+      g.fill();
+    }
+
+    function duoHtml() {
+      if (!duos) return '';
+      const solos = PEOPLE.filter(p => !picked.includes(p));
+      return duos.map((d, i) => '<div class="duo">Duo ' + (i + 1) + ': ' + esc(d[0]) + ' + ' + esc(d[1]) + '</div>').join('') +
+        (solos.length ? '<div class="solo">Solo: ' + solos.map(esc).join(', ') + '</div>' : '');
+    }
+
+    function renderWheelUI() {
+      const done = picked.length >= PICK_COUNT;
+      document.getElementById('wheelTitle').textContent =
+        duos ? 'Your duos' : done ? 'Assigning duos...' : 'Duo pick ' + (picked.length + 1) + ' of ' + PICK_COUNT;
+      document.getElementById('wheelPicked').innerHTML = picked.map(p => '<span class="chip">' + esc(p) + '</span>').join('');
+      spinBtn.hidden = done;
+      spinBtn.disabled = wheelSpinning;
+      closeBtn.hidden = !duos;
+      document.getElementById('duoResult').innerHTML = duoHtml();
+    }
+
+    function renderPairsPanel() { document.getElementById('pairsSummary').innerHTML = duoHtml(); }
+
+    function openWheel() {
+      wheelOverlay.classList.add('show');
+      drawWheel();
+      renderWheelUI();
+    }
+
+    function spinWheel() {
+      if (wheelSpinning || picked.length >= PICK_COUNT) return;
+      wheelNames = PEOPLE.filter(p => !picked.includes(p));
+      const n = wheelNames.length;
+      const s = TAU / n;
+      const winner = Math.floor(Math.random() * n);
+      const jitter = (Math.random() - 0.5) * 0.7;
+      const target = -Math.PI / 2 - (winner + 0.5 + jitter) * s;
+      const start = wheelRot;
+      const delta = (((target - start) % TAU) + TAU) % TAU + TAU * WHEEL_TURNS;
+      const t0 = performance.now();
+      wheelSpinning = true;
+      renderWheelUI();
+
+      function frame(now) {
+        const t = Math.min((now - t0) / (WHEEL_SECONDS * 1000), 1);
+        wheelRot = start + delta * (1 - Math.pow(1 - t, 4));
+        drawWheel();
+        if (t < 1) { requestAnimationFrame(frame); return; }
+        wheelSpinning = false;
+        picked.push(wheelNames[winner]);
+        renderWheelUI();
+        if (picked.length >= PICK_COUNT) setTimeout(assignDuos, 1500);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function assignDuos() {
+      const s = shuffle(picked);
+      duos = [];
+      for (let i = 0; i + 1 < s.length; i += 2) duos.push([s[i], s[i + 1]]);
+      renderWheelUI();
+      renderPairsPanel();
+      renderTable();
+    }
+
+    closeBtn.addEventListener('click', () => wheelOverlay.classList.remove('show'));
+    spinBtn.addEventListener('click', spinWheel);
+
+    document.getElementById('reset').addEventListener('click', () => {
+      if (spinning || wheelSpinning || !confirm('Reset everything and start over from the duo picks?')) return;
+      PEOPLE.forEach(p => { table[p] = { wild: null, west: null, east: null }; });
+      duos = null;
+      picked = [];
+      wheelNames = [...PEOPLE];
+      wheelRot = 0;
+      advancePending = null;
+      winnerRegions = new Set();
+      nameEl.textContent = '';
+      hideReveal();
+      curRound = 'Round 1';
+      applyRound();
+      renderPairsPanel();
+      openWheel();
+    });
+
+    renderTabs();
+    renderTable();
+    renderPool();
+    renderPairsPanel();
+    openWheel();
+  </script>
+</body>
+</html>
