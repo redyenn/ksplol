@@ -4,54 +4,76 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Team Draw Globe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Anton&display=swap" />
   <style>
-    html, body { margin: 0; height: 100%; background: #050b18; overflow: hidden;
-                 font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
-    #globe { width: 100%; height: 100%; }
-    #label { position: fixed; left: 0; right: 0; bottom: 8%; text-align: center; color: #fff; pointer-events: none; }
-    #name { font-size: clamp(2rem, 6vw, 4rem); font-weight: 700; min-height: 1.2em; }
-    #hint { margin-top: 8px; opacity: .6; font-size: 1rem; }
-    #rounds { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 5; pointer-events: none; }
-    #rounds span { padding: 9px 20px; border-radius: 8px; font-size: 1rem; font-weight: 600; color: #fff;
-                   border: 1px solid rgba(255,255,255,.3); background: rgba(10, 20, 40, .75); }
-    #rounds span.active { background: #ffc828; color: #111; border-color: #ffc828; }
-    .panel { position: fixed; top: 20px; color: #fff; background: rgba(10, 20, 40, .75);
-             border: 1px solid rgba(255,255,255,.15); border-radius: 10px; padding: 14px 16px; }
-    .panel h2 { margin: 0 0 10px; font-size: 1rem; font-weight: 600; }
-    #panel { left: 20px; width: 430px; max-height: calc(100% - 40px); overflow-y: auto; }
-    #poolPanel { right: 20px; width: 190px; max-height: calc(100% - 40px); overflow-y: auto; }
-    #board { width: 100%; border-collapse: collapse; font-size: .9rem; }
-    #board th { text-align: left; font-weight: 600; opacity: .6; padding: 4px 6px; font-size: .8rem; }
-    #board td { padding: 6px; border-top: 1px solid rgba(255,255,255,.08); vertical-align: middle; }
-    #board tr.current td { background: rgba(255, 200, 40, .18); }
-    #board .who { font-weight: 600; }
-    #board .tag { margin-left: 6px; font-size: .65rem; padding: 1px 6px; border-radius: 999px; background: rgba(90,160,255,.35); }
-    #board .cell { display: flex; align-items: center; gap: 6px; font-weight: 600; color: #ffc828; }
-    #board .cell img { width: 22px; height: 22px; object-fit: contain; }
-    #board .empty { opacity: .3; }
-    #pairsSummary { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.15); font-size: .9rem; line-height: 1.6; }
-    #pairsSummary .duo { color: #ffc828; font-weight: 600; }
+    :root { --ink: #0a0f18; --panel: rgba(10, 16, 26, .92); --moss: #1f3550; --gold: #e8cf8e; --gold-d: #c8a85a; --cream: #f2efe6; }
+    html, body { margin: 0; height: 100%; overflow: hidden; color: var(--cream);
+                 font-family: 'Rajdhani', 'Segoe UI', system-ui, sans-serif; }
+    html { background: #cfcac2; }
+    body::before { content: ''; position: fixed; inset: -24px; z-index: -1;
+                   background: var(--bg-image, url('visuals/background.png')) center / cover no-repeat; filter: blur(4px); }
+    #globe { width: 100%; height: 100%; transform: translateY(6vh); }
+    #logo { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); height: clamp(60px, 13vh, 120px);
+            z-index: 4; pointer-events: none; filter: drop-shadow(0 2px 6px rgba(0,0,0,.45)); }
+    .plate { background: var(--panel); border: 1px solid rgba(255,255,255,.2);
+             box-shadow: inset 4px 0 0 var(--gold-d), inset -4px 0 0 var(--gold-d), 0 6px 24px rgba(0,0,0,.35); }
+    #label { position: fixed; left: 0; right: 0; bottom: 40px; text-align: center; pointer-events: none; }
+    #name { display: inline-block; padding: 8px 44px; color: var(--gold); font-size: clamp(2rem, 6vw, 3.8rem);
+            font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    #hint { display: inline-block; margin-top: 8px; padding: 6px 18px; color: var(--cream); font-weight: 600; }
+    #name:empty, #hint:empty { display: none; }
+    #mute { position: fixed; bottom: 20px; left: 20px; z-index: 30; width: 44px; height: 44px; border-radius: 50%;
+            cursor: pointer; font-size: 1.2rem; border: 1px solid var(--gold-d); background: var(--panel); color: var(--gold); }
+    #mute:hover { background: var(--moss); }
+    .panel { position: fixed; top: 20px; padding: 14px 22px; color: var(--cream); background: var(--panel);
+             border: 1px solid rgba(255,255,255,.2); border-radius: 2px;
+             box-shadow: inset 4px 0 0 var(--gold-d), inset -4px 0 0 var(--gold-d), 0 6px 24px rgba(0,0,0,.35); }
+    .panel h2 { margin: 0 0 10px; font-size: 1.1rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+    #panel { left: 20px; width: 400px; bottom: 20px; overflow-y: auto; display: grid; grid-template-rows: 1fr auto auto; }
+    #poolPanel { right: 20px; width: 236px; max-height: calc(100% - 40px); overflow-y: auto; }
+    #board { width: 100%; height: 100%; border-collapse: collapse; font-size: 1rem; }
+    #board th:not(:first-child) { text-align: center; }
+    #board th { text-align: left; padding: 4px 6px; font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+    #board td { height: 64px; padding: 8px 6px; border-top: 1px solid rgba(232,207,142,.18); vertical-align: middle; }
+    #board tr.current td { background: var(--moss); }
+    #board tr.current td:first-child { box-shadow: inset 3px 0 0 var(--gold); }
+    #board .who { font-weight: 700; font-size: 1.2rem; }
+    #board .tag { margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: .65rem; letter-spacing: .08em;
+                  text-transform: uppercase; background: rgba(232,207,142,.2); color: var(--gold); }
+    #board .cell { display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .85rem; color: var(--gold); }
+    #board .cell img { width: min(58px, 7.2vh); height: min(58px, 7.2vh); object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+    #board td.empty::after { content: ''; display: block; width: min(44px, 5.4vh); height: min(44px, 5.4vh); margin: auto;
+                             border: 2px dashed rgba(120, 100, 60, .4); border-radius: 12px; }
+    #pairsSummary { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(232,207,142,.25); font-size: 1rem; line-height: 1.6; }
+    #pairsSummary .duo { color: var(--gold); font-weight: 700; }
     #pairsSummary .solo { opacity: .7; }
-    #reset { margin-top: 12px; width: 100%; padding: 8px; border-radius: 6px; cursor: pointer;
-             border: 1px solid rgba(255,255,255,.3); background: transparent; color: #fff; font-size: .9rem; }
-    #reset:hover { background: rgba(255,255,255,.1); }
-    #poolList { list-style: none; margin: 0; padding: 0; }
-    #poolList li { display: flex; align-items: center; gap: 10px; padding: 4px; font-weight: 600; }
-    #poolList img { width: 26px; height: 26px; object-fit: contain; }
-    .pin { width: 108px; height: 108px; pointer-events: none; color: #fff; font-weight: 700; font-size: 14px;
+    #reset { margin-top: 12px; width: 100%; padding: 8px; cursor: pointer; font-family: inherit; font-size: .95rem; font-weight: 700;
+             letter-spacing: .12em; text-transform: uppercase; border: 1px solid var(--gold-d); background: transparent; color: var(--gold); }
+    #reset:hover { background: var(--moss); }
+    #poolList { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 6px; }
+    #poolList li { display: flex; flex-direction: column; align-items: center; gap: 2px; font-weight: 700; text-align: center; }
+    #poolList li.dim { opacity: .38; filter: grayscale(.85); }
+    #poolList .nm { font-size: .72rem; letter-spacing: .04em; }
+    #poolList img { width: 52px; height: 52px; object-fit: contain; }
+    .pin { width: 108px; height: 108px; pointer-events: none; color: var(--cream); font-weight: 700; font-size: 14px;
            text-align: center; transition: opacity .2s; filter: drop-shadow(0 1px 3px rgba(0,0,0,.8)); }
     .pin img { width: 100%; height: 100%; object-fit: contain; }
-    @media (max-width: 900px) { #poolPanel { display: none; } #panel { width: auto; right: 20px; top: 70px; } }
-    #reveal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
-              flex-direction: column; background: rgba(5, 11, 24, .82); color: #fff; z-index: 10;
-              cursor: pointer; text-align: center; }
+    .pin.dim img { filter: grayscale(.85); }
+    @media (max-width: 900px) { #poolPanel { display: none; } #panel { width: auto; right: 20px; top: 20px; bottom: auto; } }
+    #reveal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column;
+              background: rgba(10, 16, 26, .9); color: var(--cream); z-index: 10; cursor: pointer; text-align: center; }
     #reveal.show { display: flex; }
     #revealLogo { max-width: min(320px, 60vw); max-height: 36vh; margin-bottom: 20px; animation: pop .6s cubic-bezier(.2, 1.6, .4, 1); }
-    #revealFallback { display: none; font-size: clamp(4rem, 14vw, 9rem); font-weight: 900; margin-bottom: 10px; animation: pop .6s cubic-bezier(.2, 1.6, .4, 1); }
-    #revealText { font-size: clamp(2rem, 7vw, 4.5rem); font-weight: 800; animation: pop .6s .1s backwards; }
-    #revealSub { margin-top: 10px; font-size: clamp(1.1rem, 3vw, 1.8rem); font-weight: 600; color: #ffc828; min-height: 1.3em; }
+    #revealFallback { display: none; font-size: clamp(4rem, 14vw, 9rem); font-weight: 900; margin-bottom: 10px; color: var(--gold);
+                      animation: pop .6s cubic-bezier(.2, 1.6, .4, 1); }
+    #revealText { font-size: clamp(2rem, 7vw, 4.5rem); font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+                  color: var(--gold); animation: pop .6s .1s backwards; }
+    #revealSub { margin-top: 10px; min-height: 1.3em; font-size: clamp(1.1rem, 3vw, 1.8rem); font-weight: 600; letter-spacing: .1em;
+                 text-transform: uppercase; color: var(--cream); }
     #coin { display: none; width: 84px; height: 84px; border-radius: 50%; margin-top: 16px; align-items: center; justify-content: center;
-            background: radial-gradient(circle at 30% 30%, #ffe27a, #c8921a); color: #3a2a00; font-weight: 800;
+            background: radial-gradient(circle at 30% 30%, #f6e6b4, #b08a2e); color: #3a2a00; font-weight: 800;
             box-shadow: 0 4px 14px rgba(0,0,0,.5); }
     #coin.show { display: flex; }
     #coin.flip { animation: coinflip 1.6s ease-in-out; }
@@ -60,31 +82,70 @@
     @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
     @keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
     @media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
-    #wheelOverlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
-                    background: rgba(5, 11, 24, .94); z-index: 20; color: #fff; overflow-y: auto; }
-    #wheelOverlay.show { display: flex; }
-    #wheelCard { text-align: center; max-width: 94vw; padding: 20px 0; }
-    #wheelCard h2 { margin: 0 0 14px; font-size: clamp(1.3rem, 3vw, 1.9rem); }
-    #wheelWrap { position: relative; width: min(460px, 80vw); margin: 0 auto; }
-    #wheelCanvas { width: 100%; height: auto; display: block; }
-    #wheelPointer { position: absolute; top: -4px; left: 50%; transform: translateX(-50%); width: 0; height: 0;
-                    border-left: 14px solid transparent; border-right: 14px solid transparent;
-                    border-top: 28px solid #ffc828; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
-    #wheelPicked { margin: 16px 0 6px; min-height: 36px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-    .chip { padding: 6px 14px; border-radius: 999px; background: rgba(255,200,40,.18); border: 1px solid rgba(255,200,40,.6); font-weight: 600; }
-    #wheelActions { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
-    #wheelActions button { padding: 10px 26px; border-radius: 8px; font-size: 1.05rem; font-weight: 700; cursor: pointer;
-                           border: 1px solid rgba(255,255,255,.3); background: transparent; color: #fff; }
-    #wheelActions button:disabled { opacity: .4; cursor: default; }
-    #wheelActions #wheelSpin { background: #ffc828; color: #111; border-color: #ffc828; }
-    #duoResult { margin-top: 18px; font-size: clamp(1.2rem, 3vw, 1.8rem); font-weight: 700; line-height: 1.6; }
-    #duoResult .duo { color: #ffc828; }
-    #duoResult .solo { font-size: .9rem; font-weight: 500; opacity: .75; }
+
+    #panel { color: #1d2733; border-color: rgba(160, 130, 60, .65);
+             background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='v' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.006 0.013' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 .52  0 0 0 0 .52  0 0 0 0 .58  -7 0 0 0 .5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.02' numOctaves='5' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .62  0 0 0 0 .6  0 0 0 0 .58  0 0 0 .55 -.16'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E"), linear-gradient(135deg, #f9f7f2 0%, #ebe7dd 100%);
+             box-shadow: inset 4px 0 0 var(--gold-d), inset -4px 0 0 var(--gold-d), inset 0 0 0 6px rgba(255,255,255,.35), 0 6px 24px rgba(0,0,0,.35); }
+    #panel #board th { color: #8a6a1c; }
+    #panel #board td { border-top-color: rgba(120, 100, 60, .25); }
+    #panel #board tr.current td { background: rgba(200, 168, 90, .3); }
+    #panel #board tr.current td:first-child { box-shadow: inset 3px 0 0 var(--gold-d); }
+    #panel #board .cell { color: #7a5c14; }
+    #panel #board .tag { background: rgba(200, 168, 90, .3); color: #7a5c14; }
+    #panel #pairsSummary { border-top-color: rgba(120, 100, 60, .3); }
+    #panel #pairsSummary .duo { color: #7a5c14; }
+    #panel #reset { color: #7a5c14; border-color: var(--gold-d); }
+    #panel #reset:hover { background: rgba(200, 168, 90, .25); }
+    #start { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center;
+             gap: 5vh; cursor: pointer; opacity: 1; transition: opacity 1.2s ease; overflow: hidden;
+             background: radial-gradient(ellipse at 30% 15%, #ffffff 0%, #f3f1ec 55%, #dedad1 100%); }
+    #start::before { content: ''; position: absolute; inset: 0;
+                     background:
+                       linear-gradient(118deg, transparent 41.6%, rgba(0,0,0,.08) 41.8%, transparent 42.3%),
+                       linear-gradient(62deg, transparent 63.6%, rgba(0,0,0,.07) 63.8%, transparent 64.3%),
+                       linear-gradient(32deg, transparent 77.7%, rgba(200,168,90,.6) 77.9%, transparent 78.4%),
+                       linear-gradient(160deg, rgba(0,0,0,.04) 0 32%, transparent 32%); }
+    #start.hide { opacity: 0; pointer-events: none; }
+    #startTitle { position: relative; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .2em;
+                  font-family: 'Anton', Impact, 'Arial Narrow', sans-serif; font-size: clamp(3rem, 10vw, 9rem); line-height: 1;
+                  text-transform: uppercase; color: #15171b; padding-bottom: .16em; border-bottom: 3px solid #c8a85a;
+                  animation: startIn 1.6s ease both; }
+    #startTitle img { height: 1.2em; filter: drop-shadow(0 4px 10px rgba(0,0,0,.25)); }
+    #startHint { position: relative; font-family: 'Rajdhani', sans-serif; font-weight: 600; text-transform: uppercase;
+                 letter-spacing: .35em; font-size: clamp(.9rem, 1.6vw, 1.25rem); color: #8a6a1c; animation: pulse 2.6s ease-in-out infinite; }
+    @keyframes startIn { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: scale(1); } }
+    @keyframes pulse { 0%, 100% { opacity: .6; } 50% { opacity: .15; } }
+    #rosterPanel { position: absolute; right: 4vw; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 10px; }
+    #rosterPanel .pl { display: flex; align-items: center; gap: 14px; min-width: 300px; padding: 8px 22px 8px 10px; background: var(--panel);
+                       border: 1px solid rgba(255,255,255,.2); box-shadow: inset 4px 0 0 var(--gold-d); animation: slideIn .6s cubic-bezier(.2, 1, .3, 1) both; }
+    #rosterPanel .role { width: 3.2em; font-weight: 700; font-size: 1rem; letter-spacing: .12em; color: var(--gold); }
+    #rosterPanel .ph { width: 64px; height: 64px; border-radius: 50%; overflow: hidden; flex: none; display: flex; align-items: center; justify-content: center;
+                       background: var(--moss); border: 2px solid var(--gold-d); }
+    #rosterPanel .ph img { width: 100%; height: 100%; object-fit: cover; }
+    #rosterPanel .ph:empty::before { content: '?'; font-size: 1.5rem; font-weight: 700; color: var(--gold); }
+    #rosterPanel .pname { font-size: 1.5rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--cream); }
+    #rosterPanel .pname.blank::before { content: 'Player name'; opacity: .35; }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+    @media (max-width: 1100px) { #rosterPanel { display: none; } }
+    #rosterPanel .pl { min-width: 420px; }
+    #rosterPanel .trophies { display: flex; align-items: center; gap: 14px; margin-left: auto; padding-left: 18px; }
+    #rosterPanel .tr { display: flex; align-items: center; gap: 2px; color: var(--gold); font-weight: 700; }
+    #rosterPanel .tr img { height: var(--ic, 40px); width: auto; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+    #rosterPanel .trtxt { font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; }
   </style>
 </head>
 <body>
+  <div id="start">
+    <div id="startTitle">
+      <span>Worlds</span><span>Bet</span>
+      <img id="startLogo" alt="" />
+      <span>26</span>
+    </div>
+    <div id="startHint">Click anywhere to start</div>
+  </div>
   <div id="globe"></div>
-  <div id="rounds"></div>
+  <img id="logo" alt="" />
+  <button id="mute" title="Mute or unmute music">🔊</button>
 
   <div id="reveal">
     <img id="revealLogo" alt="" />
@@ -92,22 +153,7 @@
     <div id="revealText"></div>
     <div id="revealSub"></div>
     <div id="coin"></div>
-  </div>
-
-  <div id="wheelOverlay">
-    <div id="wheelCard">
-      <h2 id="wheelTitle"></h2>
-      <div id="wheelWrap">
-        <canvas id="wheelCanvas" width="460" height="460"></canvas>
-        <div id="wheelPointer"></div>
-      </div>
-      <div id="wheelPicked"></div>
-      <div id="wheelActions">
-        <button id="wheelSpin">Spin</button>
-        <button id="wheelClose" hidden>Continue</button>
-      </div>
-      <div id="duoResult"></div>
-    </div>
+    <div id="rosterPanel"></div>
   </div>
 
   <div id="panel" class="panel">
@@ -125,8 +171,8 @@
   </div>
 
   <div id="label">
-    <div id="name"></div>
-    <div id="hint"></div>
+    <div id="name" class="plate"></div>
+    <div id="hint" class="plate"></div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/globe.gl@2.33.1/dist/globe.gl.min.js"></script>
@@ -149,7 +195,7 @@
     const ROUNDS = {
       'Round 1': {
         folder: 'pool3',
-        teams: { LOS: ['Brazil'], LOUD: ['Brazil'], TSW: ['Vietnam'], CTBC: ['Taiwan'], MVK: ['Vietnam'] }
+        teams: { LOS: ['Brazil'], FURIA: ['Brazil'], TSW: ['Vietnam'], CTBC: ['Taiwan'], MVK: ['Vietnam'] }
       },
       'Round 2': {
         folder: 'pool1',
@@ -169,16 +215,52 @@
 
     const FILE_NAMES = {};
 
+    const IMG_EXTS = ['png', 'webp', 'jpg', 'jpeg'];
+    function setImage(img, base, onFail) {
+      let i = 0;
+      img.onerror = () => {
+        i++;
+        if (i < IMG_EXTS.length) { img.src = base + '.' + IMG_EXTS[i]; }
+        else { img.onerror = null; onFail(); }
+      };
+      img.src = base + '.' + IMG_EXTS[0];
+    }
+
+    const ROLES = ['TOP', 'JNG', 'MID', 'ADC', 'SUP'];
+    const ROSTER_NAMES = {
+      LOS: ['Zest', 'Curse', 'Feisty', 'DuDuhh', 'Ackerman'], FURIA: ['Guido', 'Tatu', 'Tutsz', 'Ayu', 'Jojo'], TSW: ['Pun', 'Hizto', 'Dire', 'Eddie', 'Bie'], CTBC: ['Rest', 'Shadow', 'Pout', 'Doggo', 'Kino'], MVK: ['Kratos', 'Gury', 'Chika', 'Harky', 'SiuLoong'],
+      TL: ['Morgan', 'Josedeodo', 'Quid', 'Yeon', 'Corejj'], C9: ['Thanatos', 'Blaber', 'Loki', 'Tactical', 'Vulcan'], Lyon: ['Dhokla', 'Inspired', 'Saint', 'Berserker', 'Isles'], G2: ['BrokenBlade', 'Skewmond', 'Caps', 'Hans Sama', 'Labrov'], KC: ['Canna', 'Yike', 'Kyeahoo', 'Caliste', 'Busio'],
+      MKOI: ['Myrwn', 'Elyoya', 'Jojopyun', 'Supa', 'Alvaro'], DK: ['Siwoo', 'Lucid', 'ShowMaker', 'Smash', 'Career'], IG: ['TheShy', 'Wei', 'Rookie', 'JiaQi', 'Meiko'], BLG: ['Bin', 'Xun', 'Knight', 'Viper', 'On'], AL: ['Breathe', 'Tarzan', 'Shanks', 'Hope', 'Kael'],
+      TES: ['Zuian', 'Tian', 'Creme', 'Jackeylove', 'Zhuo'], T1: ['Doran', 'Oner', 'Faker', 'Peyz', 'Keria'], GenG: ['Kiin', 'Canyon', 'Chovy', 'Ruler', 'Duro'], HLE: ['Zeus', 'Kanavi', 'Zeka', 'Gumayusi', 'Delight']
+    };
+    const playerPhoto = (team, role) => 'players/' + team.toLowerCase().replace(/[^a-z0-9]/g, '') + '/' + role.toLowerCase();
+
+    const TROPHY_TYPES = [
+      { key: 'w', file: 'trophy_worlds', label: 'Worlds' },
+      { key: 'm', file: 'trophy_msi', label: 'MSI' },
+      { key: 'f', file: 'trophy_firststand', label: 'First Stand' }
+    ];
+    const TROPHIES = {
+      faker: { w: 6, m: 2 }, oner: { w: 3 }, keria: { w: 3 }, doran: { w: 1 }, peyz: { m: 1 },
+      kiin: { m: 2 }, canyon: { w: 1, m: 2 }, chovy: { m: 2 }, ruler: { w: 1, m: 2 }, duro: { m: 1 },
+      zeus: { w: 2, m: 1, f: 1 }, kanavi: { m: 2 }, zeka: { w: 1, m: 1, f: 1 }, gumayusi: { w: 3, m: 1 }, delight: { m: 1, f: 1 },
+      bin: { m: 1, f: 1 }, xun: { f: 1 }, knight: { m: 1, f: 1 }, viper: { w: 1, f: 2 }, on: { f: 1 },
+      theshy: { w: 1 }, wei: { m: 2 }, rookie: { w: 1 }, meiko: { w: 1, m: 1 },
+      tian: { w: 1 }, jackeylove: { w: 1 }, showmaker: { w: 1 }, caps: { m: 1 }, corejj: { w: 1 }
+    };
+
     const COUNTRY_TO_REGION = {};
     Object.entries(REGION_COUNTRIES).forEach(([r, list]) => list.forEach(c => { COUNTRY_TO_REGION[c] = r; }));
 
     const table = {};
     PEOPLE.forEach(p => { table[p] = { wild: null, west: null, east: null }; });
-    let duos = null;
+    const DUO_SLOTS = [[4, 6], [5, 7]];
+    let duos = DUO_SLOTS.map(([a, b]) => [PEOPLE[a - 1], PEOPLE[b - 1]]).filter(d => d[0] && d[1]);
     let curRound = 'Round 1';
     let advancePending = null;
     let winnerRegions = new Set();
     let spinning = false;
+    let worldFeatures = [];
     let allCountries = [];
     let countries = [];
     const landing = {};
@@ -187,15 +269,19 @@
     const teamRegions = t => ROUNDS[curRound].teams[t];
     const roundRegions = () => [...new Set(Object.values(ROUNDS[curRound].teams).flat())];
     const takenTeams = () => PEOPLE.flatMap(p => [table[p].wild, table[p].west, table[p].east]).filter(Boolean);
-    const remainingTeams = () => Object.keys(ROUNDS[curRound].teams).filter(t => !takenTeams().includes(t));
+    const remainingTeamsOf = round => Object.keys(ROUNDS[round].teams).filter(t => !takenTeams().includes(t));
+    const remainingTeams = () => remainingTeamsOf(curRound);
     const remainingRegions = () => [...new Set(remainingTeams().flatMap(teamRegions))];
     const partnerOf = p => { const d = (duos || []).find(x => x.includes(p)); return d ? d.find(x => x !== p) : null; };
-    const nextPlayer = () => curRound === 'Round 1'
-      ? PEOPLE.find(p => !table[p].wild)
-      : PEOPLE.find(p => !table[p].west || !table[p].east);
+    const teamCount = p => (table[p].west ? 1 : 0) + (table[p].east ? 1 : 0);
+    const nextPlayer = () => {
+      if (curRound === 'Round 1') return PEOPLE.find(p => !table[p].wild);
+      const fewest = Math.min(...PEOPLE.map(teamCount));
+      return fewest >= 2 ? undefined : PEOPLE.find(p => teamCount(p) === fewest);
+    };
     const isDone = () => !nextPlayer();
     const logoUrlFor = (round, team) =>
-      ROUNDS[round].folder + '/' + (FILE_NAMES[team] || team.toLowerCase().replace(/[^a-z0-9]/g, '')) + '.png';
+      ROUNDS[round].folder + '/' + (FILE_NAMES[team] || team.toLowerCase().replace(/[^a-z0-9]/g, ''));
     const logoUrl = team => logoUrlFor(curRound, team);
 
     function conflict(a, b) {
@@ -242,15 +328,18 @@
     }
 
     const globe = Globe()(document.getElementById('globe'))
-      .globeImageUrl('https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-blue-marble.jpg')
-      .bumpImageUrl('https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-topology.png')
-      .backgroundColor('#050b18')
-      .polygonCapColor(d => winnerRegions.has(d.region) ? 'rgba(255, 200, 40, 0.85)'
-        : !remainingRegions().includes(d.region) ? 'rgba(80, 200, 120, 0.4)'
-        : 'rgba(90, 160, 255, 0.25)')
+      .backgroundColor('rgba(0, 0, 0, 0)')
+      .atmosphereColor('#e8cf8e')
+      .atmosphereAltitude(0.16)
+      .polygonCapColor(d => {
+        if (!d.region || !roundRegions().includes(d.region)) return 'rgba(242, 239, 230, 0.12)';
+        if (winnerRegions.has(d.region)) return 'rgba(246, 226, 160, 0.97)';
+        if (!remainingRegions().includes(d.region)) return 'rgba(130, 165, 205, 0.5)';
+        return 'rgba(232, 207, 142, 0.5)';
+      })
       .polygonSideColor(() => 'rgba(0, 0, 0, 0)')
-      .polygonStrokeColor(() => 'rgba(255, 255, 255, 0.25)')
-      .polygonAltitude(d => winnerRegions.has(d.region) ? 0.04 : 0.005)
+      .polygonStrokeColor(d => d.region && roundRegions().includes(d.region) ? 'rgba(242, 239, 230, 0.7)' : 'rgba(232, 207, 142, 0.3)')
+      .polygonAltitude(d => winnerRegions.has(d.region) ? 0.04 : d.region && roundRegions().includes(d.region) ? 0.012 : 0.003)
       .htmlLat(d => d.lat)
       .htmlLng(d => d.lng)
       .htmlAltitude(0.02)
@@ -261,13 +350,17 @@
 
     globe.pointOfView({ lat: 20, lng: 0, altitude: 2.4 });
     globe.controls().autoRotate = true;
-    globe.controls().autoRotateSpeed = 0.4;
+    globe.controls().autoRotateSpeed = 0.8;
+    globe.globeMaterial().color.set('#14263d');
+    globe.globeMaterial().emissive.set('#0b1626');
+    globe.globeMaterial().shininess = 12;
 
     fetch(DATA_URL)
       .then(r => r.json())
       .then(geo => {
-        allCountries = geo.features.filter(f => COUNTRY_TO_REGION[f.properties.ADMIN]);
-        allCountries.forEach(f => { f.region = COUNTRY_TO_REGION[f.properties.ADMIN]; });
+        worldFeatures = geo.features.filter(f => f.properties.ADMIN !== 'Antarctica');
+        worldFeatures.forEach(f => { f.region = COUNTRY_TO_REGION[f.properties.ADMIN]; });
+        allCountries = worldFeatures.filter(f => f.region);
         for (const r of Object.keys(REGION_COUNTRIES)) {
           landing[r] = FIXED_LANDING[r] || countryCenter(allCountries.find(f => f.region === r));
         }
@@ -290,17 +383,6 @@
       return best;
     }
 
-    function renderTabs() {
-      const box = document.getElementById('rounds');
-      box.innerHTML = '';
-      Object.keys(ROUNDS).forEach(name => {
-        const s = document.createElement('span');
-        s.textContent = name;
-        if (name === curRound) s.className = 'active';
-        box.appendChild(s);
-      });
-    }
-
     function setRound(name) {
       if (spinning || name === curRound) return;
       curRound = name;
@@ -311,9 +393,8 @@
     }
 
     function applyRound() {
-      countries = allCountries.filter(f => roundRegions().includes(f.region));
+      countries = worldFeatures;
       globe.polygonsData(countries);
-      renderTabs();
       renderTable();
       renderPool();
       refreshPins();
@@ -321,18 +402,22 @@
 
     function logoImg(team, round = curRound) {
       const img = document.createElement('img');
-      img.src = logoUrlFor(round, team);
-      img.alt = '';
-      img.addEventListener('error', () => img.remove());
+      img.alt = team;
+      img.title = team;
+      setImage(img, logoUrlFor(round, team), () => {
+        const t = document.createElement('span');
+        t.textContent = team;
+        img.replaceWith(t);
+      });
       return img;
     }
 
     function cell(team, round) {
       const td = document.createElement('td');
-      if (!team) { td.className = 'empty'; td.textContent = '-'; return td; }
+      if (!team) { td.className = 'empty'; return td; }
       const d = document.createElement('div');
       d.className = 'cell';
-      d.append(logoImg(team, round), team);
+      d.append(logoImg(team, round));
       td.appendChild(d);
       return td;
     }
@@ -361,10 +446,17 @@
     function renderPool() {
       const ul = document.getElementById('poolList');
       ul.innerHTML = '';
-      remainingTeams().forEach(team => {
-        const li = document.createElement('li');
-        li.append(logoImg(team), team);
-        ul.appendChild(li);
+      const order = [curRound, ...Object.keys(ROUNDS).filter(r => r !== curRound)];
+      order.forEach(round => {
+        remainingTeamsOf(round).forEach(team => {
+          const li = document.createElement('li');
+          if (round !== curRound) li.className = 'dim';
+          const nm = document.createElement('span');
+          nm.className = 'nm';
+          nm.textContent = team;
+          li.append(logoImg(team, round), nm);
+          ul.appendChild(li);
+        });
       });
     }
 
@@ -373,9 +465,8 @@
         const el = document.createElement('div');
         el.className = 'pin';
         const img = document.createElement('img');
-        img.src = logoUrlFor(d.round, d.team);
         img.alt = d.team;
-        img.addEventListener('error', () => { el.textContent = d.team; });
+        setImage(img, logoUrlFor(d.round, d.team), () => { el.textContent = d.team; });
         el.appendChild(img);
         pins[d.key] = el;
       }
@@ -384,29 +475,34 @@
 
     function pinData() {
       const out = [];
-      for (const region of roundRegions()) {
-        const teams = remainingTeams().filter(t => teamRegions(t).includes(region));
-        const n = teams.length;
-        const radius = (PIN_SPACING / 2) * (n > 2 ? 1.5 : 1);
-        const off = PIN_OFFSET[region] || { lat: 0, lng: 0 };
-        const c = { lat: landing[region].lat + off.lat, lng: landing[region].lng + off.lng };
-        teams.forEach((team, i) => {
-          let dLat = 0, dLng = 0;
-          if (n > 1) {
-            const a = Math.PI / 2 + i * 2 * Math.PI / n;
-            dLat = radius * Math.sin(a);
-            dLng = radius * Math.cos(a) / Math.max(Math.cos(c.lat * Math.PI / 180), 0.3);
-          }
-          out.push({ key: curRound + '|' + team + '|' + region, round: curRound, team, region, lat: c.lat + dLat, lng: c.lng + dLng });
-        });
-      }
+      Object.keys(ROUNDS).forEach(round => {
+        const regions = [...new Set(Object.values(ROUNDS[round].teams).flat())];
+        const left = remainingTeamsOf(round);
+        for (const region of regions) {
+          const teams = left.filter(t => ROUNDS[round].teams[t].includes(region));
+          const n = teams.length;
+          const radius = (PIN_SPACING / 2) * (n > 2 ? 1.5 : 1);
+          const off = PIN_OFFSET[region] || { lat: 0, lng: 0 };
+          const c = { lat: landing[region].lat + off.lat, lng: landing[region].lng + off.lng };
+          teams.forEach((team, i) => {
+            let dLat = 0, dLng = 0;
+            if (n > 1) {
+              const a = Math.PI / 2 + i * 2 * Math.PI / n;
+              dLat = radius * Math.sin(a);
+              dLng = radius * Math.cos(a) / Math.max(Math.cos(c.lat * Math.PI / 180), 0.3);
+            }
+            out.push({ key: round + '|' + team + '|' + region, round, team, region,
+                       lat: c.lat + dLat, lng: c.lng + dLng, dim: round !== curRound });
+          });
+        }
+      });
       return out;
     }
 
     function refreshPins() {
       if (!allCountries.length) return;
       const data = pinData();
-      data.forEach(d => { const el = pinEl(d); el._lat = d.lat; el._lng = d.lng; });
+      data.forEach(d => { const el = pinEl(d); el._lat = d.lat; el._lng = d.lng; el._dim = d.dim; });
       globe.htmlElementsData(data);
       updatePinVisibility(globe.pointOfView());
     }
@@ -417,11 +513,13 @@
         if (el._lat === undefined) continue;
         const cosD = Math.sin(pov.lat * rad) * Math.sin(el._lat * rad) +
                      Math.cos(pov.lat * rad) * Math.cos(el._lat * rad) * Math.cos((pov.lng - el._lng) * rad);
-        el.style.opacity = cosD > 0.25 ? 1 : 0;
+        el.style.opacity = cosD > 0.25 ? (el._dim ? 0.45 : 1) : 0;
+        el.classList.toggle('dim', !!el._dim);
       }
     }
 
     const SPIN_SECONDS = 10;
+    const REVEAL_SECONDS = 0;
     const SPIN_TURNS = 4;
     const easeOut = t => 1 - Math.pow(1 - t, 5);
     const pickOne = arr => arr[Math.floor(Math.random() * arr.length)];
@@ -498,13 +596,65 @@
     const coinEl = document.getElementById('coin');
     let revealTimer = null, coinTimer = null;
 
-    logoEl.addEventListener('error', () => { logoEl.style.display = 'none'; fallbackEl.style.display = 'block'; });
+
+    function renderRoster(team) {
+      const box = document.getElementById('rosterPanel');
+      box.innerHTML = '';
+      const names = ROSTER_NAMES[team] || [];
+      ROLES.forEach((role, i) => {
+        const row = document.createElement('div');
+        row.className = 'pl';
+        row.style.animationDelay = (0.3 + i * 0.12) + 's';
+        const tag = document.createElement('span');
+        tag.className = 'role';
+        tag.textContent = role;
+        const ph = document.createElement('div');
+        ph.className = 'ph';
+        const img = document.createElement('img');
+        img.alt = '';
+        setImage(img, playerPhoto(team, role), () => img.remove());
+        ph.appendChild(img);
+        const nm = document.createElement('span');
+        nm.className = names[i] ? 'pname' : 'pname blank';
+        nm.textContent = names[i] || '';
+        const tbox = document.createElement('div');
+        tbox.className = 'trophies';
+        const won = TROPHIES[(names[i] || '').toLowerCase()];
+        if (won) {
+          const total = TROPHY_TYPES.reduce((a, tt) => a + (won[tt.key] || 0), 0);
+          tbox.style.setProperty('--ic', (total > 6 ? 28 : total > 4 ? 34 : 40) + 'px');
+          TROPHY_TYPES.forEach(tt => {
+            const n = won[tt.key] || 0;
+            if (!n) return;
+            const cell = document.createElement('span');
+            cell.className = 'tr';
+            cell.title = tt.label + ' x' + n;
+            for (let k = 0; k < n; k++) {
+              const img = document.createElement('img');
+              img.alt = tt.label;
+              setImage(img, 'visuals/' + tt.file, () => {
+                if (k > 0) { img.remove(); return; }
+                const t = document.createElement('span');
+                t.className = 'trtxt';
+                t.textContent = tt.label + (n > 1 ? ' x' + n : '');
+                img.replaceWith(t);
+              });
+              cell.appendChild(img);
+            }
+            tbox.appendChild(cell);
+          });
+        }
+        row.append(tag, ph, nm, tbox);
+        box.appendChild(row);
+      });
+    }
 
     function reveal(text, team, slotName, coin) {
+      renderRoster(team);
       fallbackEl.textContent = team;
       fallbackEl.style.display = 'none';
       logoEl.style.display = 'block';
-      logoEl.src = logoUrl(team);
+      setImage(logoEl, logoUrl(team), () => { logoEl.style.display = 'none'; fallbackEl.style.display = 'block'; });
       document.getElementById('revealText').textContent = text;
       clearTimeout(coinTimer);
       coinEl.className = '';
@@ -521,7 +671,7 @@
         subEl.textContent = slotName;
       }
       revealEl.querySelectorAll('.confetti').forEach(c => c.remove());
-      const colors = ['#ffffff', '#ffc828', '#5aa0ff', '#50c878', '#ff5a7a'];
+      const colors = ['#f2efe6', '#e8cf8e', '#c8a85a', '#9ec5ee', '#ffffff'];
       for (let i = 0; i < 90; i++) {
         const c = document.createElement('span');
         c.className = 'confetti';
@@ -533,7 +683,7 @@
       }
       revealEl.classList.add('show');
       clearTimeout(revealTimer);
-      revealTimer = setTimeout(hideReveal, coin ? 10000 : 8000);
+      if (REVEAL_SECONDS > 0) revealTimer = setTimeout(hideReveal, REVEAL_SECONDS * 1000);
     }
 
     function hideReveal() {
@@ -543,152 +693,69 @@
     }
     revealEl.addEventListener('click', hideReveal);
 
-    const PICK_COUNT = Math.min(4, PEOPLE.length);
-    const WHEEL_SECONDS = 6;
-    const WHEEL_TURNS = 5;
-    const TAU = Math.PI * 2;
-
-    let picked = [];
-    let wheelNames = [...PEOPLE];
-    let wheelRot = 0;
-    let wheelSpinning = false;
-
-    const wheelOverlay = document.getElementById('wheelOverlay');
-    const wheelCanvas = document.getElementById('wheelCanvas');
-    const spinBtn = document.getElementById('wheelSpin');
-    const closeBtn = document.getElementById('wheelClose');
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-    function shuffle(arr) {
-      const a = [...arr];
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-      return a;
-    }
-
-    function drawWheel() {
-      const g = wheelCanvas.getContext('2d');
-      const R = wheelCanvas.width / 2;
-      g.clearRect(0, 0, wheelCanvas.width, wheelCanvas.height);
-      const n = wheelNames.length;
-      if (!n) return;
-      const s = TAU / n;
-      const fontPx = Math.max(14, Math.min(24, 180 / n));
-      for (let i = 0; i < n; i++) {
-        const a0 = wheelRot + i * s;
-        g.beginPath();
-        g.moveTo(R, R);
-        g.arc(R, R, R - 6, a0, a0 + s);
-        g.closePath();
-        g.fillStyle = 'hsl(' + ((i * 360 / n) % 360) + ' 65% ' + (i % 2 ? 40 : 48) + '%)';
-        g.fill();
-        g.strokeStyle = '#050b18';
-        g.lineWidth = 3;
-        g.stroke();
-        g.save();
-        g.translate(R, R);
-        g.rotate(a0 + s / 2);
-        g.textAlign = 'right';
-        g.fillStyle = '#fff';
-        g.font = 'bold ' + fontPx + 'px system-ui, sans-serif';
-        g.fillText(wheelNames[i], R - 28, fontPx / 3);
-        g.restore();
-      }
-      g.beginPath();
-      g.arc(R, R, 18, 0, TAU);
-      g.fillStyle = '#050b18';
-      g.fill();
-    }
-
     function duoHtml() {
-      if (!duos) return '';
-      const solos = PEOPLE.filter(p => !picked.includes(p));
-      return duos.map((d, i) => '<div class="duo">Duo ' + (i + 1) + ': ' + esc(d[0]) + ' + ' + esc(d[1]) + '</div>').join('') +
-        (solos.length ? '<div class="solo">Solo: ' + solos.map(esc).join(', ') + '</div>' : '');
-    }
-
-    function renderWheelUI() {
-      const done = picked.length >= PICK_COUNT;
-      document.getElementById('wheelTitle').textContent =
-        duos ? 'Your duos' : done ? 'Assigning duos...' : 'Duo pick ' + (picked.length + 1) + ' of ' + PICK_COUNT;
-      document.getElementById('wheelPicked').innerHTML = picked.map(p => '<span class="chip">' + esc(p) + '</span>').join('');
-      spinBtn.hidden = done;
-      spinBtn.disabled = wheelSpinning;
-      closeBtn.hidden = !duos;
-      document.getElementById('duoResult').innerHTML = duoHtml();
+      return duos.map((d, i) => '<div class="duo">Duo ' + (i + 1) + ': ' + esc(d[0]) + ' + ' + esc(d[1]) + '</div>').join('');
     }
 
     function renderPairsPanel() { document.getElementById('pairsSummary').innerHTML = duoHtml(); }
 
-    function openWheel() {
-      wheelOverlay.classList.add('show');
-      drawWheel();
-      renderWheelUI();
-    }
-
-    function spinWheel() {
-      if (wheelSpinning || picked.length >= PICK_COUNT) return;
-      wheelNames = PEOPLE.filter(p => !picked.includes(p));
-      const n = wheelNames.length;
-      const s = TAU / n;
-      const winner = Math.floor(Math.random() * n);
-      const jitter = (Math.random() - 0.5) * 0.7;
-      const target = -Math.PI / 2 - (winner + 0.5 + jitter) * s;
-      const start = wheelRot;
-      const delta = (((target - start) % TAU) + TAU) % TAU + TAU * WHEEL_TURNS;
-      const t0 = performance.now();
-      wheelSpinning = true;
-      renderWheelUI();
-
-      function frame(now) {
-        const t = Math.min((now - t0) / (WHEEL_SECONDS * 1000), 1);
-        wheelRot = start + delta * (1 - Math.pow(1 - t, 4));
-        drawWheel();
-        if (t < 1) { requestAnimationFrame(frame); return; }
-        wheelSpinning = false;
-        picked.push(wheelNames[winner]);
-        renderWheelUI();
-        if (picked.length >= PICK_COUNT) setTimeout(assignDuos, 1500);
-      }
-      requestAnimationFrame(frame);
-    }
-
-    function assignDuos() {
-      const s = shuffle(picked);
-      duos = [];
-      for (let i = 0; i + 1 < s.length; i += 2) duos.push([s[i], s[i + 1]]);
-      renderWheelUI();
-      renderPairsPanel();
-      renderTable();
-    }
-
-    closeBtn.addEventListener('click', () => wheelOverlay.classList.remove('show'));
-    spinBtn.addEventListener('click', spinWheel);
-
     document.getElementById('reset').addEventListener('click', () => {
-      if (spinning || wheelSpinning || !confirm('Reset everything and start over from the duo picks?')) return;
+      if (spinning || !confirm('Reset everything and start over?')) return;
       PEOPLE.forEach(p => { table[p] = { wild: null, west: null, east: null }; });
-      duos = null;
-      picked = [];
-      wheelNames = [...PEOPLE];
-      wheelRot = 0;
       advancePending = null;
       winnerRegions = new Set();
       nameEl.textContent = '';
       hideReveal();
       curRound = 'Round 1';
       applyRound();
-      renderPairsPanel();
-      openWheel();
     });
 
-    renderTabs();
+    ['startLogo', 'logo'].forEach(id => {
+      const el = document.getElementById(id);
+      setImage(el, 'visuals/worlds', () => { el.style.display = 'none'; });
+    });
+    (function () {
+      let i = 0;
+      const probe = new Image();
+      probe.onload = () => document.documentElement.style.setProperty('--bg-image', "url('" + probe.src + "')");
+      probe.onerror = () => { if (++i < IMG_EXTS.length) probe.src = 'visuals/background.' + IMG_EXTS[i]; };
+      probe.src = 'visuals/background.' + IMG_EXTS[0];
+    })();
+
+    const startEl = document.getElementById('start');
+    function dismissStart() {
+      if (startEl.classList.contains('hide')) return;
+      startEl.classList.add('hide');
+      setTimeout(() => startEl.remove(), 1400);
+    }
+    startEl.addEventListener('click', dismissStart);
+    document.addEventListener('keydown', dismissStart);
+
+    const music = new Audio('sounds/theme.mp3');
+    music.loop = true;
+    music.volume = 0.4;
+    const muteBtn = document.getElementById('mute');
+    const unlockEvents = ['click', 'keydown', 'touchstart'];
+
+    function startMusic() {
+      const p = music.play();
+      if (p && p.then) {
+        p.then(() => unlockEvents.forEach(e => document.removeEventListener(e, startMusic))).catch(() => {});
+      }
+    }
+    unlockEvents.forEach(e => document.addEventListener(e, startMusic));
+    startMusic();
+
+    muteBtn.addEventListener('click', () => {
+      music.muted = !music.muted;
+      muteBtn.textContent = music.muted ? '🔇' : '🔊';
+    });
+
     renderTable();
     renderPool();
     renderPairsPanel();
-    openWheel();
   </script>
 </body>
 </html>
