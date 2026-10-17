@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Team Draw Globe</title>
+  <title>KSP Worlds Bet</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Anton&display=swap" />
@@ -24,7 +24,7 @@
             font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
     #hint { display: inline-block; margin-top: 8px; padding: 6px 18px; color: var(--cream); font-weight: 600; }
     #name:empty, #hint:empty { display: none; }
-    #mute { position: fixed; bottom: 20px; left: 20px; z-index: 30; width: 44px; height: 44px; border-radius: 50%;
+    #mute { position: fixed; bottom: 20px; left: 20px; z-index: 200; width: 44px; height: 44px; border-radius: 50%;
             cursor: pointer; font-size: 1.2rem; border: 1px solid var(--gold-d); background: var(--panel); color: var(--gold); }
     #mute:hover { background: var(--moss); }
     .panel { position: fixed; top: 20px; padding: 14px 22px; color: var(--cream); background: var(--panel);
@@ -132,19 +132,328 @@
     #rosterPanel .tr { display: flex; align-items: center; gap: 2px; color: var(--gold); font-weight: 700; }
     #rosterPanel .tr img { height: var(--ic, 40px); width: auto; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
     #rosterPanel .trtxt { font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; }
+    #hofBtn { position: relative; display: inline-flex; align-items: center; gap: 12px; padding: 10px 28px; cursor: pointer;
+              font-family: 'Anton', Impact, sans-serif; font-size: clamp(1rem, 1.8vw, 1.4rem); letter-spacing: .14em; text-transform: uppercase;
+              color: #15171b; background: transparent; border: 2px solid #c8a85a; }
+    #hofBtn:hover { background: rgba(200, 168, 90, .22); }
+    #hofBtn img { height: 1.7em; width: auto; }
+    #hof { position: fixed; inset: 0; z-index: 110; display: none; flex-direction: column; align-items: center; padding: 4vh 3vw 5vh;
+           overflow: auto; color: #15171b; background: radial-gradient(ellipse at 30% 10%, #ffffff 0%, #f3f1ec 55%, #dedad1 100%); }
+    #hof.show { display: flex; animation: startIn .5s ease both; }
+    #hofBack { position: fixed; top: 20px; left: 20px; z-index: 2; width: 46px; height: 46px; border-radius: 50%; cursor: pointer; font-size: 1.4rem;
+               border: 2px solid #c8a85a; background: rgba(255,255,255,.8); color: #8a6a1c; }
+    #hofBack:hover { background: rgba(200, 168, 90, .3); }
+    #hof h1 { margin: 0 0 3vh; padding-bottom: .12em; font-family: 'Anton', Impact, sans-serif; font-weight: 400; font-size: clamp(2.4rem, 6vw, 5rem);
+              line-height: 1; letter-spacing: .04em; text-transform: uppercase; border-bottom: 3px solid #c8a85a; }
+    #hof h1 { margin: 0 0 2vh; font-size: clamp(1.8rem, 3.4vw, 3rem); }
+    #hofBody { flex: 1; width: 100%; max-width: 1500px; min-height: 0; display: flex; align-items: stretch; gap: 5vw; }
+    #hofYears { display: flex; flex-direction: column; justify-content: center; gap: .6vh; }
+    .hy { position: relative; cursor: pointer; padding-bottom: .04em; font-family: 'Anton', Impact, sans-serif; font-size: clamp(3rem, 11vh, 7.5rem);
+          line-height: 1.04; letter-spacing: .03em; color: rgba(21, 23, 27, .26); user-select: none;
+          transition: color .5s ease, transform .7s cubic-bezier(.2, .9, .25, 1.1); }
+    .hy::after { content: ''; position: absolute; left: 0; right: 0; bottom: 6%; height: 5px; background: #c8a85a; transform: scaleX(0); transform-origin: left;
+                 transition: transform .75s cubic-bezier(.2, .9, .25, 1); }
+    .hy:hover { color: rgba(21, 23, 27, .6); }
+    .hy.active { color: #15171b; transform: translateX(2.2vw); }
+    .hy.active::after { transform: scaleX(1); }
+    #hofStage { flex: 1; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 4vh 2.6vw;
+                transition: opacity .18s ease, transform .18s ease; }
+    #hofStage.out { opacity: 0; transform: translateX(-26px); }
+    .pk { display: flex; flex-direction: column; align-items: center; gap: 10px;
+          animation: floatIn .8s cubic-bezier(.2, .9, .25, 1.15) both; animation-delay: calc(var(--i) * 60ms); }
+    .pk .lg { display: flex; align-items: center; justify-content: center; width: clamp(70px, 12vh, 124px); height: clamp(70px, 12vh, 124px); font-weight: 700; }
+    .pk .lg img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .25)); }
+    .pk .who { font-size: clamp(.8rem, 1.3vw, 1.15rem); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #5b4510; }
+    @keyframes floatIn { from { opacity: 0; transform: translateY(36px) scale(.78); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @media (max-width: 800px) { #hofBody { flex-direction: column; gap: 2vh; } #hofYears { flex-direction: row; justify-content: center; flex-wrap: wrap; }
+                                .hy { font-size: clamp(1.6rem, 8vw, 2.6rem); } .hy.active { transform: none; } }
+    #hofPhoto { position: fixed; top: 0; right: 0; bottom: 0; width: 50vw; z-index: 0; overflow: hidden; pointer-events: none; }
+    #hofPhoto .ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center;
+                    -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, .5) 16%, #000 48%);
+                    mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, .5) 16%, #000 48%);
+                    opacity: 0; transform: translateX(46px) scale(1.04);
+                    transition: opacity .9s ease, transform 1.3s cubic-bezier(.2, .9, .25, 1); }
+    #hofPhoto .ph.in { opacity: 1; transform: translateX(0) scale(1); }
+    #hofPhoto .ph.out { opacity: 0; transform: translateX(-22px) scale(1); transition: opacity .5s ease, transform .6s ease; }
+    #hof h1, #hofBody { position: relative; z-index: 1; }
+    #hofBody { max-width: none; }
+    #hofStage { margin-right: 34vw; }
+    @media (max-width: 900px) { #hofPhoto { width: 100vw; opacity: .35; } #hofStage { margin-right: 0; } }
+    #backBtn { position: fixed; top: 20px; left: 20px; z-index: 6; width: 46px; height: 46px; border-radius: 50%; cursor: pointer; font-size: 1.4rem;
+               border: 1px solid var(--gold-d); background: var(--panel); color: var(--gold); }
+    #backBtn:hover { background: var(--moss); }
+    #panel { top: 76px; }
+    @media (max-width: 900px) { #panel { top: 76px; } }
+    #startBtns { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+    #brkBtn { position: relative; display: inline-flex; align-items: center; gap: 12px; padding: 10px 28px; cursor: pointer;
+              font-family: 'Anton', Impact, sans-serif; font-size: clamp(1rem, 1.8vw, 1.4rem); letter-spacing: .14em; text-transform: uppercase;
+              color: #15171b; background: transparent; border: 2px solid #c8a85a; }
+    #brkBtn:hover { background: rgba(200, 168, 90, .22); }
+    #brk { position: fixed; inset: 0; z-index: 110; display: none; flex-direction: column; align-items: center; padding: 3vh 3vw; overflow: hidden;
+           color: var(--cream); background: radial-gradient(ellipse at 30% 10%, #1b2c45 0%, #0f1a2b 55%, #070d17 100%); }
+    #brk.show { display: flex; animation: startIn .5s ease both; }
+    #brkBack { position: fixed; top: 20px; left: 20px; z-index: 2; width: 46px; height: 46px; border-radius: 50%; cursor: pointer; font-size: 1.4rem;
+               border: 1px solid var(--gold-d); background: var(--panel); color: var(--gold); }
+    #brkBack:hover { background: var(--moss); }
+    #brk h1 { margin: 0 0 2vh; padding-bottom: .12em; font-family: 'Anton', Impact, sans-serif; font-weight: 400; font-size: clamp(1.8rem, 3.4vw, 3rem);
+              letter-spacing: .06em; text-transform: uppercase; color: var(--gold); border-bottom: 3px solid var(--gold-d); }
+    #brkHolder { position: relative; flex: none; }
+    #brkCanvas { position: absolute; left: 0; top: 0; width: 1320px; height: 620px; transform-origin: top left; }
+    #brkCanvas svg { position: absolute; left: 0; top: 0; overflow: visible; }
+    #brkCanvas .hd { position: absolute; top: 0; width: 360px; height: 40px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+                     font-size: 20px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); background: var(--panel);
+                     border: 1px solid rgba(255,255,255,.2); box-shadow: inset 4px 0 0 var(--gold-d), inset -4px 0 0 var(--gold-d); }
+    #brkCanvas .lbl { position: absolute; width: 360px; text-align: center; font-size: 16px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--cream); opacity: .85; }
+    #brkCanvas .mb { position: absolute; width: 360px; height: 132px; box-sizing: border-box; background: var(--panel); border: 1px solid rgba(255,255,255,.22);
+                     box-shadow: inset 4px 0 0 var(--gold-d), 0 10px 20px rgba(0,0,0,.4); animation: floatIn .7s cubic-bezier(.2, .9, .25, 1.1) both; animation-delay: calc(var(--i) * 70ms); }
+    #brkCanvas .mb.final { border-color: var(--gold-d); box-shadow: inset 4px 0 0 var(--gold), 0 10px 24px rgba(0,0,0,.45); }
+    #brkCanvas .slot { display: flex; align-items: center; gap: 12px; height: 66px; box-sizing: border-box; padding: 0 12px 0 18px; border-bottom: 1px solid rgba(232, 207, 142, .18); }
+    #brkCanvas .slot:last-child { border-bottom: 0; }
+    #brkCanvas .tile { flex: none; width: 46px; height: 46px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.94); }
+    #brkCanvas .tile.empty { background: transparent; border: 2px dashed rgba(232, 207, 142, .35); box-sizing: border-box; }
+    #brkCanvas .tile img { width: 80%; height: 80%; object-fit: contain; }
+    #brkCanvas .nm { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    #brkCanvas .tm { font-size: 24px; font-weight: 700; letter-spacing: .04em; line-height: 1.05; }
+    #brkCanvas .ow { font-size: 15px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #brkCanvas .tbd .tm { opacity: .35; }
+    #brkCanvas .bo { flex: none; font-size: 13px; font-weight: 700; letter-spacing: .1em; padding: 3px 8px; color: #f3a6c4; border: 1px solid rgba(243, 166, 196, .4); }
+    #brkNote:not(:empty) { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); padding: 8px 20px; font-weight: 600; letter-spacing: .06em;
+                           background: var(--panel); border: 1px solid var(--gold-d); color: var(--cream); }
+    .vtabs { position: fixed; top: 20px; right: 20px; z-index: 2; display: flex; gap: 8px; }
+    .vtab { padding: 9px 20px; cursor: pointer; font-family: inherit; font-size: 1rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+            color: var(--gold); background: var(--panel); border: 1px solid var(--gold-d); }
+    .vtab:hover { background: var(--moss); }
+    #brk.top, #sw.top, #ko.top { z-index: 111; }
+    .vtab.active { background: var(--gold); color: var(--ink); }
+    #sw { position: fixed; inset: 0; z-index: 110; display: none; flex-direction: column; align-items: center; padding: 3vh 3vw; overflow: hidden;
+          color: var(--cream); background: radial-gradient(ellipse at 30% 10%, #1b2c45 0%, #0f1a2b 55%, #070d17 100%); }
+    #sw.show { display: flex; animation: startIn .5s ease both; }
+    #swBack { position: fixed; top: 20px; left: 20px; z-index: 2; width: 46px; height: 46px; border-radius: 50%; cursor: pointer; font-size: 1.4rem;
+              border: 1px solid var(--gold-d); background: var(--panel); color: var(--gold); }
+    #swBack:hover { background: var(--moss); }
+    #sw h1 { margin: 0 0 2vh; padding-bottom: .12em; font-family: 'Anton', Impact, sans-serif; font-weight: 400; font-size: clamp(1.8rem, 3.4vw, 3rem);
+             letter-spacing: .06em; text-transform: uppercase; color: var(--gold); border-bottom: 3px solid var(--gold-d); }
+    #swHolder { position: relative; flex: none; }
+    #swCanvas { position: absolute; left: 0; top: 0; width: 1880px; height: 760px; transform-origin: top left; }
+    #swCanvas svg { position: absolute; left: 0; top: 0; overflow: visible; }
+    #swCanvas .swb { position: absolute; width: 260px; box-sizing: border-box; overflow: hidden; background: var(--panel); border: 1px solid rgba(255,255,255,.22);
+                     box-shadow: inset 4px 0 0 var(--gold-d), 0 8px 18px rgba(0,0,0,.4); animation: floatIn .7s cubic-bezier(.2, .9, .25, 1.1) both; animation-delay: calc(var(--i) * 45ms); }
+    #swCanvas .swh { height: 30px; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+                     color: var(--gold); background: #05080e; }
+    #swCanvas .qual { background: linear-gradient(rgba(200, 168, 90, .2), rgba(200, 168, 90, .1)), var(--panel); }
+    #swCanvas .qual .swh { color: #15171b; background: linear-gradient(180deg, #f3dc8e, #c8a85a); }
+    #swCanvas .elim { background: linear-gradient(rgba(42, 85, 214, .26), rgba(42, 85, 214, .14)), var(--panel); }
+    #swCanvas .elim .swh { color: #ffffff; background: #2a55d6; }
+    #swCanvas .swr { display: flex; align-items: center; justify-content: space-between; height: 58px; box-sizing: border-box; padding: 0 10px 0 14px; border-bottom: 1px solid rgba(232, 207, 142, .14); }
+    #swCanvas .swr:last-child { border-bottom: 0; }
+    #swCanvas .swq { display: flex; align-items: center; justify-content: space-around; height: 78px; padding: 0 6px 0 10px; }
+    #swCanvas .swt { display: flex; align-items: center; gap: 6px; width: 98px; min-width: 0; transition: opacity .3s ease; }
+    #swCanvas .swt.right { flex-direction: row-reverse; text-align: right; }
+    #swCanvas .swt.solo { flex-direction: column; width: 80px; gap: 3px; text-align: center; }
+    #swCanvas .tile { flex: none; width: 32px; height: 32px; box-sizing: border-box; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.94); }
+    #swCanvas .tile.empty { background: transparent; border: 2px dashed rgba(232, 207, 142, .35); }
+    #swCanvas .tile img { width: 80%; height: 80%; object-fit: contain; }
+    #swCanvas .swn { display: flex; flex-direction: column; min-width: 0; max-width: 100%; }
+    #swCanvas .swc { font-size: 18px; font-weight: 700; letter-spacing: .03em; line-height: 1.05; white-space: nowrap; }
+    #swCanvas .swo { font-size: 11px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #swCanvas .swv { display: flex; align-items: center; gap: 3px; font-size: 16px; font-weight: 700; color: var(--cream); }
+    #swCanvas .swv b { min-width: 11px; text-align: center; opacity: .6; }
+    #swCanvas .swv b.w { opacity: 1; color: var(--gold); }
+    #swCanvas .swt.win .tile { box-shadow: 0 0 0 3px var(--gold); }
+    #swCanvas .swt.win .swc { color: var(--gold); }
+    #swCanvas .swt.lose { opacity: .42; }
+    #swCanvas .swt.tbd .swc { opacity: .35; }
+    #swNote:not(:empty) { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); padding: 8px 20px; font-weight: 600; letter-spacing: .06em;
+                          background: var(--panel); border: 1px solid var(--gold-d); color: var(--cream); }
+    #reset:disabled { opacity: .35; cursor: default; }
+    #reset:disabled:hover { background: transparent; }
+    #ko { position: fixed; inset: 0; z-index: 110; display: none; flex-direction: column; align-items: center; padding: 3vh 3vw; overflow: hidden;
+           color: var(--cream); background: radial-gradient(ellipse at 30% 10%, #1b2c45 0%, #0f1a2b 55%, #070d17 100%); }
+    #ko.show { display: flex; animation: startIn .5s ease both; }
+    #koBack { position: fixed; top: 20px; left: 20px; z-index: 2; width: 46px; height: 46px; border-radius: 50%; cursor: pointer; font-size: 1.4rem;
+               border: 1px solid var(--gold-d); background: var(--panel); color: var(--gold); }
+    #koBack:hover { background: var(--moss); }
+    #ko h1 { margin: 0 0 2vh; padding-bottom: .12em; font-family: 'Anton', Impact, sans-serif; font-weight: 400; font-size: clamp(1.8rem, 3.4vw, 3rem);
+              letter-spacing: .06em; text-transform: uppercase; color: var(--gold); border-bottom: 3px solid var(--gold-d); }
+    #koHolder { position: relative; flex: none; }
+    #koCanvas { position: absolute; left: 0; top: 0; width: 1320px; height: 770px; transform-origin: top left; }
+    #koCanvas svg { position: absolute; left: 0; top: 0; overflow: visible; }
+    #koCanvas .hd { position: absolute; top: 0; width: 360px; height: 40px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+                     font-size: 20px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); background: var(--panel);
+                     border: 1px solid rgba(255,255,255,.2); box-shadow: inset 4px 0 0 var(--gold-d), inset -4px 0 0 var(--gold-d); }
+    #koCanvas .lbl { position: absolute; width: 360px; text-align: center; font-size: 16px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--cream); opacity: .85; }
+    #koCanvas .mb { position: absolute; width: 360px; height: 132px; box-sizing: border-box; background: var(--panel); border: 1px solid rgba(255,255,255,.22);
+                     box-shadow: inset 4px 0 0 var(--gold-d), 0 10px 20px rgba(0,0,0,.4); animation: floatIn .7s cubic-bezier(.2, .9, .25, 1.1) both; animation-delay: calc(var(--i) * 70ms); }
+    #koCanvas .mb.final { border-color: var(--gold-d); box-shadow: inset 4px 0 0 var(--gold), 0 10px 24px rgba(0,0,0,.45); }
+    #koCanvas .slot { display: flex; align-items: center; gap: 12px; height: 66px; box-sizing: border-box; padding: 0 12px 0 18px; border-bottom: 1px solid rgba(232, 207, 142, .18); }
+    #koCanvas .slot:last-child { border-bottom: 0; }
+    #koCanvas .tile { flex: none; width: 46px; height: 46px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.94); }
+    #koCanvas .tile.empty { background: transparent; border: 2px dashed rgba(232, 207, 142, .35); box-sizing: border-box; }
+    #koCanvas .tile img { width: 80%; height: 80%; object-fit: contain; }
+    #koCanvas .nm { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    #koCanvas .tm { font-size: 24px; font-weight: 700; letter-spacing: .04em; line-height: 1.05; }
+    #koCanvas .ow { font-size: 15px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #koCanvas .tbd .tm { opacity: .35; }
+    #koCanvas .bo { flex: none; font-size: 13px; font-weight: 700; letter-spacing: .1em; padding: 3px 8px; color: #f3a6c4; border: 1px solid rgba(243, 166, 196, .4); }
+    #koNote:not(:empty) { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); padding: 8px 20px; font-weight: 600; letter-spacing: .06em;
+                           background: var(--panel); border: 1px solid var(--gold-d); color: var(--cream); }
+    #koCanvas .slot.win .tile { box-shadow: 0 0 0 3px var(--gold); }
+    #koCanvas .slot.win .tm { color: var(--gold); }
+    #koCanvas .slot.lose { opacity: .42; }
+
+    #brkCanvas .sc, #koCanvas .sc { flex: none; display: grid; place-items: center; min-width: 40px; height: 40px; box-sizing: border-box; font-size: 26px; font-weight: 700; color: var(--cream);
+                                    background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .25); transition: background .3s, color .3s; }
+    #brkCanvas .tbd .sc, #koCanvas .tbd .sc { opacity: .35; }
+    #brkCanvas .slot.win, #koCanvas .slot.win { background: linear-gradient(90deg, rgba(232, 207, 142, .24), rgba(232, 207, 142, 0) 75%); box-shadow: inset 4px 0 0 var(--gold); }
+    #brkCanvas .slot.win .tile { box-shadow: 0 0 0 3px var(--gold); }
+    #brkCanvas .slot.win .tm, #koCanvas .slot.win .tm { color: var(--gold); }
+    #brkCanvas .slot.win .tm::after, #koCanvas .slot.win .tm::after { content: '\2713'; margin-left: 8px; font-size: .8em; }
+    #brkCanvas .slot.win .sc, #koCanvas .slot.win .sc { color: #15171b; background: var(--gold); border-color: var(--gold); }
+    #brkCanvas .slot.lose { opacity: .42; }
+    .pagePhoto { position: fixed; top: 0; right: 0; bottom: 0; width: 50vw; z-index: 0; overflow: hidden; pointer-events: none; }
+    .pagePhoto img { width: 100%; height: 100%; object-fit: cover; object-position: center;
+                     -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, .5) 18%, #000 52%);
+                     mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, .5) 18%, #000 52%);
+                     animation: photoIn 1.4s cubic-bezier(.2, .9, .25, 1) both; }
+    @keyframes photoIn { from { opacity: 0; transform: translateX(46px) scale(1.04); } to { opacity: .92; transform: translateX(0) scale(1); } }
+    #brk h1, #brkHolder, #sw h1, #swHolder, #ko h1, #koHolder { position: relative; z-index: 1; }
+    @media (max-width: 900px) { .pagePhoto { width: 100vw; opacity: .3; } }
+    .pk.gold { --m1: #fff1b3; --m2: #e0b543; --m3: #9a6f12; --crown: 52px; }
+    .pk.silver { --m1: #ffffff; --m2: #cdd3db; --m3: #7d8693; --crown: 40px; }
+    .pk.gold, .pk.silver { gap: 0; }
+    .pk.gold::before, .pk.silver::before { content: ''; display: block; width: var(--crown); height: calc(var(--crown) * .62); margin-bottom: 10px;
+        background: linear-gradient(135deg, var(--m1), var(--m2) 45%, var(--m3));
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 31'%3E%3Cpath d='M2 7l11 10L25 2l12 15L48 7l-4 22H6z'/%3E%3C/svg%3E") center / contain no-repeat;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 31'%3E%3Cpath d='M2 7l11 10L25 2l12 15L48 7l-4 22H6z'/%3E%3C/svg%3E") center / contain no-repeat;
+        filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); }
+    .pk.gold .lg, .pk.silver .lg { width: clamp(100px, 17vh, 170px); height: clamp(100px, 17vh, 170px); }
+    .pk.gold .lg img, .pk.silver .lg img { filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .3)); }
+    .pk.gold .who, .pk.silver .who { position: relative; margin-top: 12px; padding: 0 6px 12px; color: #15171b; font-size: clamp(.95rem, 1.5vw, 1.35rem); letter-spacing: .2em; }
+    .pk.gold .who::after, .pk.silver .who::after { content: ''; position: absolute; left: -18%; right: -18%; bottom: 0; height: 3px;
+        background: linear-gradient(90deg, transparent 0%, var(--m3) 14%, var(--m1) 38%, var(--m2) 50%, var(--m1) 62%, var(--m3) 86%, transparent 100%); }
+    .pk.gold .who::before, .pk.silver .who::before { content: ''; position: absolute; left: 50%; bottom: -4px; width: 11px; height: 11px;
+        transform: translateX(-50%) rotate(45deg); background: linear-gradient(135deg, var(--m1), var(--m2) 55%, var(--m3)); box-shadow: 0 0 0 3px rgba(255, 255, 255, .6); }
+    .pk:not(.gold):not(.silver) .lg { width: clamp(56px, 10vh, 100px); height: clamp(56px, 10vh, 100px); }
+    .pk:not(.gold):not(.silver) .lg img { opacity: .94; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .3)); }
+    .pk:not(.gold):not(.silver) .who { opacity: .85; font-size: clamp(.7rem, 1.05vw, 1rem); }
+    #hofStage { flex-direction: column; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 5vh; }
+    #hofStage .podium { display: flex; justify-content: center; align-items: flex-end; gap: 5vw; }
+    #hofStage .rest { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 3vh 2.2vw; max-width: 100%; }
+    #kspBtn { position: absolute; top: 4vh; left: 0; right: 0; margin: 0 auto; width: fit-content; z-index: 1; padding: 0; border: 0; background: none; cursor: pointer;
+              animation: startIn 1.6s ease both; transition: transform .35s ease; }
+    #kspBtn:hover, #kspBtn:focus-visible { transform: translateY(3px) scale(1.06); outline: none; }
+    #startKsp { display: block; height: clamp(56px, 13vh, 130px); width: auto; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .25)); }
+    #kspBtn::after { content: 'Player profiles'; position: absolute; left: 50%; top: 100%; margin-top: 6px; transform: translateX(-50%); white-space: nowrap; padding: 3px 12px;
+                     font: 600 .85rem/1.4 'Rajdhani', sans-serif; letter-spacing: .12em; color: #8a6a1c; background: rgba(255, 255, 255, .9); border: 1px solid #c8a85a;
+                     opacity: 0; transition: opacity .3s ease; pointer-events: none; }
+    #kspBtn:hover::after, #kspBtn:focus-visible::after { opacity: 1; }
+
+    #ksp { --pink: #ff46a2; --ink: #14090f; position: fixed; inset: 0; z-index: 110; display: none; overflow-x: hidden; overflow-y: auto; color: var(--ink); font-family: 'Rajdhani', sans-serif;
+           background: radial-gradient(ellipse at 85% 0%, #ffd3e9 0%, rgba(255, 211, 233, 0) 50%), radial-gradient(ellipse at 10% 100%, #ffe3f1 0%, #fff 60%); }
+    #ksp.show { display: block; animation: startIn .5s ease both; }
+    #kspBack { position: fixed; top: 20px; left: 20px; z-index: 5; width: 46px; height: 46px; border-radius: 50%; cursor: pointer; font-size: 1.4rem; border: 0;
+               background: linear-gradient(135deg, var(--pink), #ff8cc8); color: #fff; box-shadow: 0 6px 18px rgba(255, 70, 162, .35); transition: transform .2s; }
+    #kspBack:hover { transform: scale(1.08); }
+    #kspBody { position: absolute; inset: 0; }
+    .kMsg { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 10vw; text-align: center; font-size: 1.3rem; font-weight: 600; }
+    #kspList { position: absolute; left: 5vw; top: 9vh; z-index: 6; display: flex; flex-direction: column; gap: .2vh; }
+    #kspList button { position: relative; padding: .1em 0 .1em 30px; border: 0; background: none; cursor: pointer; text-align: left; white-space: nowrap;
+                      font: 400 clamp(1.1rem, 1.6vw, 1.5rem)/1.2 'Anton', Impact, sans-serif; letter-spacing: .01em; color: rgba(255, 255, 255, .5); text-shadow: 0 2px 8px rgba(0, 0, 0, .5);
+                      transition: color .3s, transform .4s cubic-bezier(.2, .7, .2, 1); }
+    #kspList button::before { content: ''; position: absolute; left: 0; top: 50%; width: 0; height: 3px; background: var(--pink); transition: width .4s cubic-bezier(.2, .7, .2, 1); }
+    #kspList button:hover { color: #fff; transform: translateX(6px); }
+    #kspList button.on { color: var(--pink); transform: translateX(6px); }
+    #kspList button:hover::before, #kspList button.on::before { width: 20px; }
+
+    .kPage { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(100deg, #14090f 0%, #4a0d2e 18%, #c42a7e 36%, #7a1f55 50%, #14090f 72%); animation: startIn .6s ease both; }
+    .kPage.leaving { opacity: 0; transition: opacity .4s ease; pointer-events: none; }
+    .kPage > * { position: absolute; }
+    .kArt { background: #3a1028; overflow: hidden; }
+    .kArt img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .kArt.main { inset: 0 0 0 30vw; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 30%); mask-image: linear-gradient(to right, transparent 0, #000 30%); animation: kspFade 1.2s ease both; }
+    .kShade { inset: 0; pointer-events: none;
+              background: linear-gradient(to top, rgba(20, 9, 15, .6), transparent 38%), linear-gradient(100deg, rgba(255, 70, 162, .3) 30%, rgba(255, 70, 162, 0) 62%); }
+    .kRoleBg { left: 12vw; top: 5vh; z-index: 0; font: 400 min(26vw, 52vh)/1 'Anton', Impact, sans-serif; letter-spacing: .02em; color: #fff; opacity: .17; user-select: none; pointer-events: none; transition: transform .8s cubic-bezier(.2, .7, .2, 1); }
+    .kPage:hover .kRoleBg { transform: translateX(-16px); }
+    .kFig { left: 21vw; z-index: 2; bottom: 17vh; height: 76vh; width: fit-content; animation: kspUp .8s cubic-bezier(.2, .7, .2, 1) .15s both; }
+    .kFig > * { position: absolute; }
+    .kFig > .kCut { position: relative; display: block; height: 100%; width: auto; max-width: 32vw; object-fit: contain; object-position: bottom; z-index: 2; filter: drop-shadow(0 12px 26px rgba(0, 0, 0, .55)); -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%); mask-image: linear-gradient(to bottom, #000 72%, transparent 100%); transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+    .kPage:hover .kCut { transform: translateY(-8px); }
+    .kRank { left: 50%; margin-left: calc(min(70vh, 60vw) / -2); bottom: -28vh; width: min(70vh, 60vw); height: 78vh; object-fit: contain; object-position: center bottom; z-index: 3; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .5)); }
+    .kText { left: 5vw; top: 36vh; width: 32vw; z-index: 4; display: flex; flex-direction: column; justify-content: flex-start; gap: 2.4vh; animation: kspUp .8s cubic-bezier(.2, .7, .2, 1) .1s both; }
+    .kTag { display: flex; align-items: center; gap: 12px; font: 700 clamp(1rem, 1.3vw, 1.3rem)/1 'Rajdhani', sans-serif; letter-spacing: .35em; color: #fff; }
+    .kTag::before { content: ''; width: 52px; height: 4px; background: var(--pink); }
+    .kName { margin: 0; white-space: nowrap; font: 400 clamp(2.8rem, 5.6vw, 5.6rem)/1 'Anton', Impact, sans-serif; color: #fff; letter-spacing: .01em; text-shadow: 0 6px 24px rgba(0, 0, 0, .55); }
+    .kName i { font-style: normal; color: var(--pink); }
+    .kQuote { margin: 0; max-width: 14vw; font: 600 clamp(1.1rem, 1.5vw, 1.45rem)/1.35 'Rajdhani', sans-serif; font-style: italic; color: #ffe3f1; text-shadow: 0 2px 10px rgba(0, 0, 0, .6); }
+    .kTeams { right: 2.2vw; top: 0; bottom: 0; z-index: 4; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2.2vh; padding-left: 1.3vw; animation: kspUp .8s cubic-bezier(.2, .7, .2, 1) .3s both; }
+    .kTeams::before { content: ''; position: absolute; left: 0; top: 12%; bottom: 12%; width: 3px; border-radius: 3px; background: linear-gradient(to bottom, rgba(255, 70, 162, 0), var(--pink) 20%, var(--pink) 80%, rgba(255, 70, 162, 0)); }
+    .kTeam { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .kTeam img { height: 8.5vh; width: auto; max-width: 11vh; object-fit: contain; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .6)); transition: transform .3s cubic-bezier(.2, .7, .2, 1); }
+    .kTeam:hover img { transform: scale(1.14); }
+    .kTeam span { font: 700 .78rem/1 'Rajdhani', sans-serif; letter-spacing: .12em; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
+    .kTeam .kTn { font: 700 1rem/1 'Rajdhani', sans-serif; }
+    .kArt.side { left: 5vw; width: 17vw; height: 11vh; z-index: 4; cursor: pointer; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); transition: transform .4s cubic-bezier(.2, .7, .2, 1), filter .4s; filter: saturate(.95); animation: kspUp .8s cubic-bezier(.2, .7, .2, 1) both; }
+    .kArt.side::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255, 70, 162, .5), rgba(255, 70, 162, 0) 55%, rgba(20, 9, 15, .45)); transition: opacity .3s; }
+    .kArt.side:hover { transform: translateX(-10px) scale(1.04); filter: saturate(1.2); }
+    .kArt.side:hover::after { opacity: .3; }
+    .kArt.s2 { bottom: calc(4vh + 11vh + 1.5vh); animation-delay: .4s; }
+    .kArt.s3 { bottom: 4vh; animation-delay: .55s; }
+    @media (max-width: 860px) { .kFig { left: 30vw; } .kText { width: 60vw; } .kQuote { max-width: 50vw; } .kArt.side { display: none; } .kTeams { display: none; } }
   </style>
 </head>
 <body>
   <div id="start">
+    <button id="kspBtn" aria-label="Player profiles"><img id="startKsp" alt="KSP" /></button>
     <div id="startTitle">
       <span>Worlds</span><span>Bet</span>
       <img id="startLogo" alt="" />
       <span>26</span>
     </div>
     <div id="startHint">Click anywhere to start</div>
+    <div id="startBtns">
+      <button id="hofBtn"><img id="hofIcon" alt="" /><span>Hall of Fame</span></button>
+      <button id="brkBtn"><svg viewBox="0 0 24 24" width="1.5em" height="1.5em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h6v5h6M3 19h6v-5h6M15 12h6"/></svg><span>Bracket</span></button>
+    </div>
+  </div>
+  <div id="brk">
+    <div class="pagePhoto" id="brkPhoto"></div>
+    <button id="brkBack" aria-label="Back">&#8592;</button>
+    <div class="vtabs"><button class="vtab active" data-go="bracket">Play-Ins</button><button class="vtab" data-go="swiss">Swiss</button><button class="vtab" data-go="knockout">Knockout</button></div>
+    <h1>Play-In Stage</h1>
+    <div id="brkHolder"><div id="brkCanvas"></div></div>
+    <div id="brkNote"></div>
+  </div>
+  <div id="sw">
+    <div class="pagePhoto" id="swPhoto"></div>
+    <button id="swBack" aria-label="Back">&#8592;</button>
+    <div class="vtabs"><button class="vtab" data-go="bracket">Play-Ins</button><button class="vtab active" data-go="swiss">Swiss</button><button class="vtab" data-go="knockout">Knockout</button></div>
+    <h1>Swiss Stage</h1>
+    <div id="swHolder"><div id="swCanvas"></div></div>
+    <div id="swNote"></div>
+  </div>
+  <div id="ko">
+    <div class="pagePhoto" id="koPhoto"></div>
+    <button id="koBack" aria-label="Back">&#8592;</button>
+    <div class="vtabs"><button class="vtab" data-go="bracket">Play-Ins</button><button class="vtab" data-go="swiss">Swiss</button><button class="vtab active" data-go="knockout">Knockout</button></div>
+    <h1>Knockout Stage</h1>
+    <div id="koHolder"><div id="koCanvas"></div></div>
+    <div id="koNote"></div>
+  </div>
+  <div id="ksp">
+    <div id="kspBody"></div>
+    <nav id="kspList"></nav>
+    <button id="kspBack" aria-label="Back">&#8592;</button>
+  </div>
+  <div id="hof">
+    <div id="hofPhoto"></div>
+    <button id="hofBack" aria-label="Back">&#8592;</button>
+    <h1>Hall of Fame</h1>
+    <div id="hofBody"><div id="hofYears"></div><div id="hofStage"></div></div>
   </div>
   <div id="globe"></div>
   <img id="logo" alt="" />
+  <button id="backBtn" aria-label="Back to main screen" title="Back to main screen">&#8592;</button>
   <button id="mute" title="Mute or unmute music">🔊</button>
 
   <div id="reveal">
@@ -181,7 +490,7 @@
     const nameEl = document.getElementById('name');
     const hintEl = document.getElementById('hint');
 
-    const PEOPLE = ['Redyen', 'Raven', 'Metrospace', 'Atomz', 'Darkflame', 'Fabled', 'VirginSama'];
+    const PEOPLE = ['Atomz', 'Redyen', 'VirginSama', 'Metrospace', 'Darkflame', 'Fabled', 'Raven'];
 
     const REGION_COUNTRIES = {
       'USA': ['United States of America'], 'Mexico': ['Mexico'], 'Germany': ['Germany'], 'France': ['France'],
@@ -349,6 +658,15 @@
       .onPolygonClick(spin);
 
     globe.pointOfView({ lat: 20, lng: 0, altitude: 2.4 });
+
+    const globeBox = document.getElementById('globe');
+    function fitGlobe() {
+      const w = globeBox.clientWidth, h = globeBox.clientHeight;
+      if (w && h) globe.width(w).height(h);
+    }
+    fitGlobe();
+    window.addEventListener('resize', fitGlobe);
+    if (window.ResizeObserver) new ResizeObserver(fitGlobe).observe(globeBox);
     globe.controls().autoRotate = true;
     globe.controls().autoRotateSpeed = 0.8;
     globe.globeMaterial().color.set('#14263d');
@@ -525,7 +843,7 @@
     const pickOne = arr => arr[Math.floor(Math.random() * arr.length)];
 
     function spin() {
-      if (spinning || !duos || !countries.length || isDone()) return;
+      if (spinning || drawLocked || !duos || !countries.length || isDone()) return;
       const person = nextPlayer();
       let region, team, slot = 'wild', coin = null;
 
@@ -702,7 +1020,7 @@
     function renderPairsPanel() { document.getElementById('pairsSummary').innerHTML = duoHtml(); }
 
     document.getElementById('reset').addEventListener('click', () => {
-      if (spinning || !confirm('Reset everything and start over?')) return;
+      if (spinning || drawLocked || !confirm('Reset everything and start over?')) return;
       PEOPLE.forEach(p => { table[p] = { wild: null, west: null, east: null }; });
       advancePending = null;
       winnerRegions = new Set();
@@ -712,6 +1030,7 @@
       applyRound();
     });
 
+    setImage(document.getElementById('startKsp'), 'visuals/ksp', () => { document.getElementById('startKsp').style.display = 'none'; });
     ['startLogo', 'logo'].forEach(id => {
       const el = document.getElementById(id);
       setImage(el, 'visuals/worlds', () => { el.style.display = 'none'; });
@@ -724,22 +1043,1064 @@
       probe.src = 'visuals/background.' + IMG_EXTS[0];
     })();
 
-    const startEl = document.getElementById('start');
-    function dismissStart() {
-      if (startEl.classList.contains('hide')) return;
-      startEl.classList.add('hide');
-      setTimeout(() => startEl.remove(), 1400);
+    const HOF_PLAYERS = ['MetroSpace', 'Redyen', 'AtomZ', 'Fabled', 'Raven', 'DarkFlame', 'Subzero', 'Tashiq', 'VirginSama', 'ADM Gaming', 'Redacted', 'TheCluuutch'];
+    const HOF = {
+      2021: ['DWG', 'FNC', 'RNG', 'LNG', 'EDG', 'FPX', 'MAD', null, 'T1', null, 'HLE', null],
+      2022: ['RNG', 'T1', 'EDG', 'GenG', 'DWG', 'G2', 'JDG', null, 'DRX', null, 'TES', null],
+      2023: ['T1', 'G2', 'GenG', 'LNG', 'FNC', 'KT', 'DWG', 'JDG', 'BLG', 'Weibo', 'NRG', null],
+      2024: ['Weibo', 'FNC', 'LNG', 'BLG', 'TES', 'TL', 'T1', 'GenG', 'G2', 'Fly', 'DK', 'HLE'],
+      2025: ['HLE', 'AL', 'GenG', 'TES', 'KT', 'G2', 'BLG', 'T1', 'T1', null, null, null]
+    };
+
+    const HOF_RESULTS = {
+      2021: ['EDG', 'DWG'],
+      2022: ['DRX', 'T1'],
+      2023: ['T1', 'Weibo'],
+      2024: ['T1', 'BLG'],
+      2025: ['T1', 'KT']
+    };
+
+    let hofYear = null;
+    let hofTimer = null;
+
+    function buildHofStage(year) {
+      const stage = document.getElementById('hofStage');
+      stage.innerHTML = '';
+      const result = HOF_RESULTS[year] || [];
+      const picks = HOF[year]
+        .map((team, i) => team ? { team, player: HOF_PLAYERS[i], rank: team === result[0] ? 0 : team === result[1] ? 1 : 2 } : null)
+        .filter(Boolean)
+        .sort((a, b) => a.rank - b.rank);
+      const podium = document.createElement('div');
+      podium.className = 'podium';
+      const rest = document.createElement('div');
+      rest.className = 'rest';
+      picks.forEach((pk, i) => {
+        const item = document.createElement('div');
+        item.className = 'pk' + (pk.rank === 0 ? ' gold' : pk.rank === 1 ? ' silver' : '');
+        item.style.setProperty('--i', i);
+        const lg = document.createElement('div');
+        lg.className = 'lg';
+        const img = document.createElement('img');
+        img.alt = pk.team;
+        img.title = pk.team;
+        setImage(img, 'halloffame/' + year + '/' + (FILE_NAMES[pk.team] || pk.team.toLowerCase().replace(/[^a-z0-9]/g, '')), () => {
+          const t = document.createElement('span');
+          t.textContent = pk.team;
+          img.replaceWith(t);
+        });
+        lg.appendChild(img);
+        const who = document.createElement('span');
+        who.className = 'who';
+        who.textContent = pk.player;
+        item.append(lg, who);
+        (pk.rank < 2 ? podium : rest).appendChild(item);
+      });
+      if (podium.children.length) stage.appendChild(podium);
+      if (rest.children.length) stage.appendChild(rest);
+      stage.classList.remove('out');
     }
-    startEl.addEventListener('click', dismissStart);
-    document.addEventListener('keydown', dismissStart);
+
+    function setHofPhoto(year) {
+      const box = document.getElementById('hofPhoto');
+      box.querySelectorAll('.ph').forEach(old => {
+        old.classList.remove('in');
+        old.classList.add('out');
+        setTimeout(() => old.remove(), 800);
+      });
+      const img = document.createElement('img');
+      img.className = 'ph';
+      img.alt = '';
+      img.onload = () => requestAnimationFrame(() => img.classList.add('in'));
+      setImage(img, 'halloffame/' + year + '/win', () => img.remove());
+      box.appendChild(img);
+    }
+
+    function showYear(year, instant) {
+      if (year === hofYear) return;
+      hofYear = year;
+      document.querySelectorAll('#hofYears .hy').forEach(el => el.classList.toggle('active', el.dataset.year === year));
+      setHofPhoto(year);
+      clearTimeout(hofTimer);
+      if (instant) { buildHofStage(year); return; }
+      document.getElementById('hofStage').classList.add('out');
+      hofTimer = setTimeout(() => buildHofStage(year), 170);
+    }
+
+    function renderHof() {
+      const list = document.getElementById('hofYears');
+      list.innerHTML = '';
+      Object.keys(HOF).forEach(year => {
+        const el = document.createElement('div');
+        el.className = 'hy';
+        el.textContent = year;
+        el.dataset.year = year;
+        el.addEventListener('pointerenter', () => showYear(year));
+        el.addEventListener('click', () => showYear(year));
+        list.appendChild(el);
+      });
+      Object.keys(HOF).forEach(year => setImage(new Image(), 'halloffame/' + year + '/win', () => {}));
+      showYear(Object.keys(HOF).pop(), true);
+    }
+    renderHof();
+
+    const ALL_TEAMS = [...new Set([...Object.keys(ROUNDS['Round 1'].teams), ...Object.keys(ROUNDS['Round 2'].teams)])];
+    const squash = v => String(v).toLowerCase().replace(/[^a-z0-9]/g, '');
+    const canonTeam = raw => { const k = squash(raw); return k ? (ALL_TEAMS.find(t => squash(t) === k) || String(raw).trim()) : ''; };
+    const canonPerson = n => PEOPLE.find(p => p.toLowerCase() === n.toLowerCase()) || n;
+    const teamRoundOf = t => ROUNDS['Round 2'].teams[t] ? 'Round 2' : ROUNDS['Round 1'].teams[t] ? 'Round 1' : null;
+    const escRe = v => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const TEAM_RES = ALL_TEAMS.map(t => [t, '(?<![a-z0-9])(?:' + (t === 'GenG' ? 'gen[. ]?g' : escRe(t.toLowerCase())) + ')(?![a-z0-9])']);
+    const FILLER = new Set(['got', 'gets', 'get', 'has', 'have', 'owns', 'owned', 'by', 'to', 'is', 'was', 'assigned', 'team', 'teams', 'player', 'owner', 'wildcard', 'western', 'eastern']);
+
+    function parseSegment(seg) {
+      let rest = seg;
+      const teams = [];
+      TEAM_RES.forEach(([code, src]) => {
+        if (new RegExp(src, 'i').test(rest)) { teams.push(code); rest = rest.replace(new RegExp(src, 'gi'), ' '); }
+      });
+      const words = rest.replace(/[:=>\-\u2013\u2014,/\\()\[\]\u2192"'`]+/g, ' ').split(/\s+/).filter(w => w && !FILLER.has(w.toLowerCase()));
+      const owner = words.join(' ').split(/\s*(?:\+|&|\band\b)\s*/i).map(n => n.trim()).filter(Boolean).map(canonPerson).join(' + ');
+      return { teams, owner };
+    }
+
+    function parseAssignments(text) {
+      const owners = {};
+      let current = '';
+      text.split(/\r?\n/).forEach(raw => {
+        const line = raw.trim();
+        if (!line || line.startsWith('#') || line.startsWith('//')) return;
+        line.split(/[;|\t]+/).forEach(seg => {
+          const { teams, owner } = parseSegment(seg);
+          if (teams.length && owner) { teams.forEach(t => { owners[t] = owner; }); current = owner; }
+          else if (teams.length && current) { teams.forEach(t => { owners[t] = current; }); }
+          else if (!teams.length && owner) { current = owner; }
+        });
+      });
+      return owners;
+    }
+
+    function parseMatch(seg) {
+      const names = [];
+      const sc = [];
+      seg.split(',').forEach(tok => {
+        const m = tok.trim().match(/^(.*?)\s*\((\d+)\)\s*$/);
+        names.push(m ? m[1].trim() : tok.trim());
+        sc.push(m ? parseInt(m[2], 10) : 0);
+      });
+      names.sc = sc;
+      return names;
+    }
+
+    function scoreState(pair, k, derived) {
+      const sc = (pair && pair.sc) || [0, 0];
+      if (sc[0] !== sc[1]) return (sc[k] > sc[1 - k]) ? 'win' : 'lose';
+      return derived || '';
+    }
+
+    function parsePlayIn(text) {
+      const out = { 1: [], 2: [], 3: [] };
+      text.split(/\r?\n/).forEach(line => {
+        const m = line.match(/^\s*round\s*(\d)\s*\[(.*)\]\s*$/i);
+        if (m && out[m[1]]) out[m[1]] = m[2].split(';').map(parseMatch);
+      });
+      return out;
+    }
+
+    const BRK = { W: 1320, H: 620, BW: 360, RH: 66, GAP: 60 };
+    const BRK_COLS = [0, 480, 960];
+    const BRK_TOPS = { 1: [90, 250, 446], 2: [170, 413], 3: [292] };
+    const BRK_LABELS = { '1-2': "Losers' Bracket", '3-0': 'Qualification Match' };
+    const brkEl = document.getElementById('brk');
+    let brkTimer = null;
+    let brkSig = null;
+
+    function renderBracket(playin, owners) {
+      const canvas = document.getElementById('brkCanvas');
+      canvas.innerHTML = '';
+      const { BW, RH, GAP } = BRK;
+      const T = BRK_TOPS, X = BRK_COLS;
+      const NS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('width', BRK.W);
+      svg.setAttribute('height', BRK.H);
+      svg.setAttribute('viewBox', '0 0 ' + BRK.W + ' ' + BRK.H);
+      const line = (d, dashed) => {
+        const path = document.createElementNS(NS, 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', dashed ? '#c8a85a' : 'rgba(242, 239, 230, .8)');
+        path.setAttribute('stroke-width', dashed ? 2.5 : 3);
+        if (dashed) path.setAttribute('stroke-dasharray', '7 7');
+        svg.appendChild(path);
+      };
+      const elbow = (x1, y1, x2, y2) => 'M' + x1 + ' ' + y1 + ' H' + (x1 + GAP) + ' V' + y2 + ' H' + x2;
+      line(elbow(X[0] + BW, T[1][0] + RH, X[1], T[2][0] + RH / 2));
+      line(elbow(X[0] + BW, T[1][1] + RH, X[1], T[2][0] + RH * 1.5));
+      line(elbow(X[0] + BW, T[1][2] + RH, X[1], T[2][1] + RH * 1.5));
+      line(elbow(X[1] + BW, T[2][0] + RH, X[2], T[3][0] + RH / 2));
+      line(elbow(X[1] + BW, T[2][1] + RH, X[2], T[3][0] + RH * 1.5));
+      line('M' + X[1] + ' ' + (T[2][0] + 2 * RH - 8) + ' H' + (X[1] - 24) + ' V' + (T[2][1] + RH / 2) + ' H' + X[1], true);
+      canvas.appendChild(svg);
+
+      ['Round 1', 'Round 2', 'Round 3'].forEach((txt, i) => {
+        const hd = document.createElement('div');
+        hd.className = 'hd';
+        hd.style.left = X[i] + 'px';
+        hd.textContent = txt;
+        canvas.appendChild(hd);
+      });
+
+      const slotEl = (team, owner, score, state) => {
+        const slot = document.createElement('div');
+        slot.className = 'slot' + (team ? '' : ' tbd') + (state ? ' ' + state : '');
+        const tile = document.createElement('div');
+        tile.className = 'tile' + (team ? '' : ' empty');
+        const rd = team ? teamRoundOf(team) : null;
+        if (rd) {
+          const img = document.createElement('img');
+          img.alt = team;
+          setImage(img, logoUrlFor(rd, team), () => img.remove());
+          tile.appendChild(img);
+        }
+        const nm = document.createElement('div');
+        nm.className = 'nm';
+        const tm = document.createElement('span');
+        tm.className = 'tm';
+        tm.textContent = team || 'TBD';
+        const ow = document.createElement('span');
+        ow.className = 'ow';
+        ow.textContent = owner;
+        nm.append(tm, ow);
+        const bo = document.createElement('span');
+        bo.className = 'bo';
+        bo.textContent = 'BO5';
+        const sc = document.createElement('span');
+        sc.className = 'sc';
+        sc.textContent = score;
+        slot.append(tile, nm, bo, sc);
+        return slot;
+      };
+
+      let idx = 0;
+      [1, 2, 3].forEach(r => {
+        T[r].forEach((top, m) => {
+          const pair = (playin[r] && playin[r][m]) || ['', ''];
+          const teams = [0, 1].map(k => canonTeam(pair[k] || ''));
+          const box = document.createElement('div');
+          box.className = 'mb' + (r === 3 ? ' final' : '');
+          box.style.left = X[r - 1] + 'px';
+          box.style.top = top + 'px';
+          box.style.setProperty('--i', idx++);
+          teams.forEach((team, k) => box.appendChild(slotEl(team, team ? (owners[team] || '') : '', (pair.sc || [0, 0])[k] || 0, scoreState(pair, k, ''))));
+          canvas.appendChild(box);
+          const label = BRK_LABELS[r + '-' + m];
+          if (label) {
+            const lb = document.createElement('div');
+            lb.className = 'lbl';
+            lb.style.left = X[r - 1] + 'px';
+            lb.style.top = (top - 26) + 'px';
+            lb.textContent = label;
+            canvas.appendChild(lb);
+          }
+        });
+      });
+    }
+
+    function fitBracket() {
+      const head = document.querySelector('#brk h1');
+      const availW = brkEl.clientWidth * 0.94;
+      const availH = brkEl.clientHeight - head.offsetHeight - brkEl.clientHeight * 0.12;
+      const sc = Math.max(0.3, Math.min(availW / BRK.W, availH / BRK.H, 1.3));
+      document.getElementById('brkCanvas').style.transform = 'scale(' + sc + ')';
+      const holder = document.getElementById('brkHolder');
+      holder.style.width = BRK.W * sc + 'px';
+      holder.style.height = BRK.H * sc + 'px';
+    }
+
+    async function readText(name) {
+      try {
+        const r = await fetch(name + '?t=' + Date.now(), { cache: 'no-store' });
+        if (!r.ok) return null;
+        return await r.text();
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function loadScriptVar(src, varName) {
+      return new Promise(resolve => {
+        delete window[varName];
+        const tag = document.createElement('script');
+        tag.src = src + '?t=' + Date.now();
+        tag.onload = () => { tag.remove(); resolve(typeof window[varName] === 'string' ? window[varName] : null); };
+        tag.onerror = () => { tag.remove(); resolve(null); };
+        document.head.appendChild(tag);
+      });
+    }
+
+    async function readSource(base, varName) {
+      const fromJs = await loadScriptVar(base + '.js', varName);
+      return fromJs !== null ? fromJs : readText(base + '.txt');
+    }
+
+    async function loadBracket(force) {
+      const [playinTxt, assignTxt] = await Promise.all([readSource('PlayIn', 'PLAYIN'), readSource('Assignment', 'ASSIGNMENT')]);
+      const sig = playinTxt + '\u0001' + assignTxt;
+      if (!force && sig === brkSig) return;
+      brkSig = sig;
+      renderBracket(parsePlayIn(playinTxt || ''), parseAssignments(assignTxt || ''));
+      const missing = [playinTxt === null ? 'PlayIn.js' : '', assignTxt === null ? 'Assignment.js' : ''].filter(Boolean);
+      document.getElementById('brkNote').textContent = missing.length ? "Can't find " + missing.join(' and ') + ' next to index.html.' : '';
+    }
+
+    function openBracket() {
+      brkEl.classList.add('show');
+      fitBracket();
+      loadBracket(true);
+      clearInterval(brkTimer);
+      brkTimer = setInterval(() => loadBracket(false), 2000);
+    }
+
+    function closeBracket() {
+      brkEl.classList.remove('show');
+      clearInterval(brkTimer);
+    }
+
+    window.addEventListener('resize', () => { if (brkEl.classList.contains('show')) fitBracket(); });
+    document.getElementById('brkBtn').addEventListener('click', openBracket);
+    document.getElementById('brkBack').addEventListener('click', closeBracket);
+
+    const SW = { W: 260, GAP: 64, GAPV: 36, HEAD: 30, ROW: 58, PAD: 6, OUT: 108, CW: 1880, CH: 760 };
+    const SW_SHOW_OWNERS = true;
+    const SW_SIZE = {
+      '0-0': 8, '1-0': 4, '0-1': 4, '2-0': 2, '1-1': 4, '0-2': 2, '2-1': 3, '1-2': 3, '2-2': 3,
+      '3-0': 2, '3-1': 3, '3-2': 3, '0-3': 2, '1-3': 3, '2-3': 3
+    };
+    const SW_OUTCOME = { '3-0': 'q', '3-1': 'q', '3-2': 'q', '0-3': 'e', '1-3': 'e', '2-3': 'e' };
+    const SW_NEXT = {
+      '0-0': ['1-0', '0-1'], '1-0': ['2-0', '1-1'], '0-1': ['1-1', '0-2'],
+      '2-0': ['3-0', '2-1'], '1-1': ['2-1', '1-2'], '0-2': ['1-2', '0-3'],
+      '2-1': ['3-1', '2-2'], '1-2': ['2-2', '1-3'], '2-2': ['3-2', '2-3']
+    };
+    const SW_COLS = [['0-0'], ['1-0', '0-1'], ['2-0', '1-1', '0-2'], ['3-0', '2-1', '1-2', '0-3'], ['3-1', '2-2', '1-3'], ['3-2', '2-3']];
+    const swHeight = key => SW_OUTCOME[key] ? SW.OUT : SW.HEAD + SW_SIZE[key] * SW.ROW + SW.PAD;
+    const SW_RECT = {};
+    SW_COLS.forEach((col, ci) => {
+      const total = col.reduce((a, k) => a + swHeight(k), 0) + SW.GAPV * (col.length - 1);
+      let y = SW.CH / 2 - total / 2;
+      col.forEach(k => {
+        SW_RECT[k] = { x: ci * (SW.W + SW.GAP), y, h: swHeight(k) };
+        y += swHeight(k) + SW.GAPV;
+      });
+    });
+    const swEl = document.getElementById('sw');
+    let swTimer = null;
+    let swSig = null;
+
+    function parseSwiss(text) {
+      const out = {};
+      text.split(/\r?\n/).forEach(line => {
+        const m = line.match(/^\s*(\d)\s*-\s*(\d)\s*\[(.*)\]\s*$/);
+        if (!m) return;
+        const key = m[1] + '-' + m[2];
+        if (!(key in SW_SIZE)) return;
+        out[key] = SW_OUTCOME[key]
+          ? m[3].split(/[,;]/).map(t => t.trim())
+          : m[3].split(';').map(parseMatch);
+      });
+      return out;
+    }
+
+    function renderSwiss(data, owners) {
+      const canvas = document.getElementById('swCanvas');
+      canvas.innerHTML = '';
+      const rect = key => SW_RECT[key];
+      const NS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('width', SW.CW);
+      svg.setAttribute('height', SW.CH);
+      svg.setAttribute('viewBox', '0 0 ' + SW.CW + ' ' + SW.CH);
+      [1, 0].forEach(which => {
+        Object.entries(SW_NEXT).forEach(([src, dests]) => {
+          const a = rect(src), b = rect(dests[which]);
+          const sx = a.x + SW.W, sy = a.y + a.h / 2, mid = sx + SW.GAP / 2;
+          const path = document.createElementNS(NS, 'path');
+          path.setAttribute('d', 'M' + sx + ' ' + sy + ' H' + mid + ' V' + (b.y + b.h / 2) + ' H' + b.x);
+          path.setAttribute('fill', 'none');
+          path.setAttribute('stroke', which === 0 ? 'rgba(232, 207, 142, .9)' : 'rgba(120, 160, 215, .8)');
+          path.setAttribute('stroke-width', 3);
+          path.setAttribute('stroke-linejoin', 'round');
+          svg.appendChild(path);
+        });
+      });
+      canvas.appendChild(svg);
+
+      const placed = {};
+      Object.keys(SW_SIZE).forEach(k => { placed[k] = new Set((data[k] || []).flat().map(canonTeam).filter(Boolean)); });
+      const stateOf = (key, team) => {
+        const nxt = SW_NEXT[key];
+        if (!team || !nxt) return '';
+        return placed[nxt[0]].has(team) ? 'win' : placed[nxt[1]].has(team) ? 'lose' : '';
+      };
+
+      const tileFor = (team, size) => {
+        const tile = document.createElement('div');
+        tile.className = 'tile' + (team ? '' : ' empty');
+        if (size) { tile.style.width = size + 'px'; tile.style.height = size + 'px'; }
+        const rd = team ? teamRoundOf(team) : null;
+        if (rd) {
+          const img = document.createElement('img');
+          img.alt = team;
+          setImage(img, logoUrlFor(rd, team), () => img.remove());
+          tile.appendChild(img);
+        }
+        return tile;
+      };
+
+      const teamEl = (team, state, mode) => {
+        const el = document.createElement('div');
+        el.className = 'swt' + (mode ? ' ' + mode : '') + (team ? '' : ' tbd') + (state ? ' ' + state : '');
+        const owner = team ? (owners[team] || '') : '';
+        if (team) el.title = team + (owner ? ' - ' + owner : '');
+        const nm = document.createElement('div');
+        nm.className = 'swn';
+        const code = document.createElement('span');
+        code.className = 'swc';
+        code.textContent = team || 'TBD';
+        nm.appendChild(code);
+        if (SW_SHOW_OWNERS && owner) {
+          const ow = document.createElement('span');
+          ow.className = 'swo';
+          ow.textContent = owner;
+          nm.appendChild(ow);
+        }
+        el.append(tileFor(team, mode === 'solo' ? 42 : 0), nm);
+        return el;
+      };
+
+      let idx = 0;
+      Object.keys(SW_SIZE).forEach(key => {
+        const r = rect(key);
+        const kind = SW_OUTCOME[key];
+        const box = document.createElement('div');
+        box.className = 'swb' + (kind === 'q' ? ' qual' : kind === 'e' ? ' elim' : '');
+        box.style.left = r.x + 'px';
+        box.style.top = r.y + 'px';
+        box.style.height = r.h + 'px';
+        box.style.setProperty('--i', idx++);
+        const head = document.createElement('div');
+        head.className = 'swh';
+        head.textContent = kind === 'q' ? 'Qualified' : kind === 'e' ? 'Eliminated' : key;
+        box.appendChild(head);
+        if (kind) {
+          const row = document.createElement('div');
+          row.className = 'swq';
+          for (let i = 0; i < SW_SIZE[key]; i++) row.appendChild(teamEl(canonTeam((data[key] || [])[i] || ''), '', 'solo'));
+          box.appendChild(row);
+        } else {
+          for (let i = 0; i < SW_SIZE[key]; i++) {
+            const pair = (data[key] || [])[i] || ['', ''];
+            const a = canonTeam(pair[0] || ''), b = canonTeam(pair[1] || '');
+            const row = document.createElement('div');
+            row.className = 'swr';
+            const vs = document.createElement('span');
+            vs.className = 'swv';
+            const sa = (pair.sc || [0, 0])[0] || 0, sb = (pair.sc || [0, 0])[1] || 0;
+            const stA = scoreState(pair, 0, stateOf(key, a)), stB = scoreState(pair, 1, stateOf(key, b));
+            const na = document.createElement('b');
+            na.textContent = sa;
+            if (stA === 'win') na.className = 'w';
+            const nb = document.createElement('b');
+            nb.textContent = sb;
+            if (stB === 'win') nb.className = 'w';
+            vs.textContent = '';
+            vs.append(na, document.createTextNode('-'), nb);
+            row.append(teamEl(a, stA, ''), vs, teamEl(b, stB, 'right'));
+            box.appendChild(row);
+          }
+        }
+        canvas.appendChild(box);
+      });
+    }
+
+    function fitSwiss() {
+      const head = document.querySelector('#sw h1');
+      const availW = swEl.clientWidth * 0.95;
+      const availH = swEl.clientHeight - head.offsetHeight - swEl.clientHeight * 0.1;
+      const sc = Math.max(0.3, Math.min(availW / SW.CW, availH / SW.CH, 1.3));
+      document.getElementById('swCanvas').style.transform = 'scale(' + sc + ')';
+      const holder = document.getElementById('swHolder');
+      holder.style.width = SW.CW * sc + 'px';
+      holder.style.height = SW.CH * sc + 'px';
+    }
+
+    async function loadSwiss(force) {
+      const [swTxt, assignTxt] = await Promise.all([readSource('Swiss', 'SWISS'), readSource('Assignment', 'ASSIGNMENT')]);
+      const sig = swTxt + '\u0001' + assignTxt;
+      if (!force && sig === swSig) return;
+      swSig = sig;
+      renderSwiss(parseSwiss(swTxt || ''), parseAssignments(assignTxt || ''));
+      document.getElementById('swNote').textContent = swTxt === null ? "Can't find Swiss.js next to index.html." : '';
+    }
+
+    function openSwiss() {
+      swEl.classList.add('show');
+      fitSwiss();
+      loadSwiss(true);
+      clearInterval(swTimer);
+      swTimer = setInterval(() => loadSwiss(false), 2000);
+    }
+
+    function closeSwiss() {
+      swEl.classList.remove('show');
+      clearInterval(swTimer);
+    }
+
+    window.addEventListener('resize', () => { if (swEl.classList.contains('show')) fitSwiss(); });
+    document.getElementById('swBack').addEventListener('click', closeSwiss);
+    const KO = { W: 1320, H: 770, BW: 360, RH: 66, GAP: 60 };
+    const KO_COLS = [0, 480, 960];
+    const KO_TOPS = { qf: [90, 256, 458, 624], sf: [173, 541], f: [357] };
+    const koEl = document.getElementById('ko');
+    let koTimer = null;
+    let koSig = null;
+
+    function parseKnockout(text) {
+      const out = { qf: [], sf: [], f: [], champ: '' };
+      const names = { quarterfinals: 'qf', semifinals: 'sf', finals: 'f', champion: 'champ' };
+      text.split(/\r?\n/).forEach(line => {
+        const m = line.match(/^\s*(quarterfinals|semifinals|finals|champion)\s*\[(.*)\]\s*$/i);
+        if (!m) return;
+        const key = names[m[1].toLowerCase()];
+        out[key] = key === 'champ' ? m[2].trim() : m[2].split(';').map(parseMatch);
+      });
+      return out;
+    }
+
+    function renderKnockout(data, owners) {
+      const canvas = document.getElementById('koCanvas');
+      canvas.innerHTML = '';
+      const { BW, RH, GAP } = KO;
+      const X = KO_COLS, T = KO_TOPS;
+      const NS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('width', KO.W);
+      svg.setAttribute('height', KO.H);
+      svg.setAttribute('viewBox', '0 0 ' + KO.W + ' ' + KO.H);
+      const line = (x1, y1, x2, y2) => {
+        const path = document.createElementNS(NS, 'path');
+        path.setAttribute('d', 'M' + x1 + ' ' + y1 + ' H' + (x1 + GAP) + ' V' + y2 + ' H' + x2);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', 'rgba(242, 239, 230, .8)');
+        path.setAttribute('stroke-width', 3);
+        path.setAttribute('stroke-linejoin', 'round');
+        svg.appendChild(path);
+      };
+      T.qf.forEach((top, i) => line(X[0] + BW, top + RH, X[1], T.sf[i >> 1] + (i % 2 ? RH * 1.5 : RH / 2)));
+      T.sf.forEach((top, j) => line(X[1] + BW, top + RH, X[2], T.f[0] + (j ? RH * 1.5 : RH / 2)));
+      canvas.appendChild(svg);
+
+      ['Quarterfinals', 'Semifinals', 'Finals'].forEach((txt, i) => {
+        const hd = document.createElement('div');
+        hd.className = 'hd';
+        hd.style.left = X[i] + 'px';
+        hd.textContent = txt;
+        canvas.appendChild(hd);
+      });
+
+      const clean = list => (list || []).map(pair => {
+        const out = [canonTeam(pair[0] || ''), canonTeam(pair[1] || '')];
+        out.sc = pair.sc || [0, 0];
+        return out;
+      });
+      const rounds = { qf: clean(data.qf), sf: clean(data.sf), f: clean(data.f) };
+      const nextSets = {
+        qf: new Set(rounds.sf.flat().filter(Boolean)),
+        sf: new Set(rounds.f.flat().filter(Boolean)),
+        f: new Set(data.champ ? [canonTeam(data.champ)] : [])
+      };
+      const stateOf = (round, pair, k) => {
+        const winners = pair.filter(t => t && nextSets[round].has(t));
+        if (winners.length !== 1 || !pair[k]) return '';
+        return winners[0] === pair[k] ? 'win' : 'lose';
+      };
+
+      const slotEl = (team, owner, state, score) => {
+        const slot = document.createElement('div');
+        slot.className = 'slot' + (team ? '' : ' tbd') + (state ? ' ' + state : '');
+        const tile = document.createElement('div');
+        tile.className = 'tile' + (team ? '' : ' empty');
+        const rd = team ? teamRoundOf(team) : null;
+        if (rd) {
+          const img = document.createElement('img');
+          img.alt = team;
+          setImage(img, logoUrlFor(rd, team), () => img.remove());
+          tile.appendChild(img);
+        }
+        const nm = document.createElement('div');
+        nm.className = 'nm';
+        const tm = document.createElement('span');
+        tm.className = 'tm';
+        tm.textContent = team || 'TBD';
+        const ow = document.createElement('span');
+        ow.className = 'ow';
+        ow.textContent = owner;
+        nm.append(tm, ow);
+        const bo = document.createElement('span');
+        bo.className = 'bo';
+        bo.textContent = 'BO5';
+        const sc = document.createElement('span');
+        sc.className = 'sc';
+        sc.textContent = score;
+        slot.append(tile, nm, bo, sc);
+        return slot;
+      };
+
+      let idx = 0;
+      [['qf', 0], ['sf', 1], ['f', 2]].forEach(([round, col]) => {
+        T[round].forEach((top, m) => {
+          const pair = rounds[round][m] || ['', ''];
+          const box = document.createElement('div');
+          box.className = 'mb' + (round === 'f' ? ' final' : '');
+          box.style.left = X[col] + 'px';
+          box.style.top = top + 'px';
+          box.style.setProperty('--i', idx++);
+          pair.forEach((team, k) => box.appendChild(slotEl(team, team ? (owners[team] || '') : '', scoreState(pair, k, stateOf(round, pair, k)), (pair.sc || [0, 0])[k] || 0)));
+          canvas.appendChild(box);
+        });
+      });
+    }
+
+    function fitKnockout() {
+      const head = document.querySelector('#ko h1');
+      const availW = koEl.clientWidth * 0.94;
+      const availH = koEl.clientHeight - head.offsetHeight - koEl.clientHeight * 0.12;
+      const sc = Math.max(0.3, Math.min(availW / KO.W, availH / KO.H, 1.3));
+      document.getElementById('koCanvas').style.transform = 'scale(' + sc + ')';
+      const holder = document.getElementById('koHolder');
+      holder.style.width = KO.W * sc + 'px';
+      holder.style.height = KO.H * sc + 'px';
+    }
+
+    async function loadKnockout(force) {
+      const [koTxt, assignTxt] = await Promise.all([readSource('Knockout', 'KNOCKOUT'), readSource('Assignment', 'ASSIGNMENT')]);
+      const sig = koTxt + '\u0001' + assignTxt;
+      if (!force && sig === koSig) return;
+      koSig = sig;
+      renderKnockout(parseKnockout(koTxt || ''), parseAssignments(assignTxt || ''));
+      document.getElementById('koNote').textContent = koTxt === null ? "Can't find Knockout.js next to index.html." : '';
+    }
+
+    function openKnockout() {
+      koEl.classList.add('show');
+      fitKnockout();
+      loadKnockout(true);
+      clearInterval(koTimer);
+      koTimer = setInterval(() => loadKnockout(false), 2000);
+    }
+
+    function closeKnockout() {
+      koEl.classList.remove('show');
+      clearInterval(koTimer);
+    }
+
+    window.addEventListener('resize', () => { if (koEl.classList.contains('show')) fitKnockout(); });
+    document.getElementById('koBack').addEventListener('click', closeKnockout);
+
+    const VIEWS = {
+      bracket: { el: brkEl, open: openBracket, close: closeBracket },
+      swiss: { el: swEl, open: openSwiss, close: closeSwiss },
+      knockout: { el: koEl, open: openKnockout, close: closeKnockout }
+    };
+
+    function swapView(target) {
+      const to = VIEWS[target];
+      if (!to || to.el.classList.contains('show')) return;
+      const from = Object.values(VIEWS).filter(v => v !== to && v.el.classList.contains('show'));
+      to.el.classList.add('top');
+      to.open();
+      setTimeout(() => { from.forEach(v => v.close()); to.el.classList.remove('top'); }, 650);
+    }
+    document.querySelectorAll('.vtab').forEach(btn => btn.addEventListener('click', () => swapView(btn.dataset.go)));
+
+    [['brkPhoto', 'playins'], ['swPhoto', 'swiss'], ['koPhoto', 'finals']].forEach(([id, base]) => {
+      const img = document.createElement('img');
+      img.alt = '';
+      setImage(img, 'visuals/' + base, () => img.remove());
+      document.getElementById(id).appendChild(img);
+    });
+
+    let drawLocked = false;
+
+    function slotsFromOwners(owners) {
+      const filled = {};
+      const mine = {};
+      PEOPLE.forEach(p => { filled[p] = { wild: null, west: null, east: null }; });
+      Object.entries(owners).forEach(([team, who]) => {
+        const round = teamRoundOf(team);
+        if (!round) return;
+        who.split(/\s*\+\s*/).forEach(name => {
+          const p = PEOPLE.find(x => x.toLowerCase() === name.toLowerCase());
+          if (!p) return;
+          mine[p] = mine[p] || { r1: [], r2: [] };
+          mine[p][round === 'Round 1' ? 'r1' : 'r2'].push(team);
+        });
+      });
+      PEOPLE.forEach(p => {
+        const m = mine[p];
+        if (!m) return;
+        filled[p].wild = m.r1[0] || null;
+        const west = m.r2.find(t => WESTERN.includes(t)) || m.r2.find(t => COIN_TEAMS.includes(t)) || null;
+        filled[p].west = west;
+        filled[p].east = m.r2.find(t => t !== west) || null;
+      });
+      return filled;
+    }
+
+    async function checkLock() {
+      if (spinning) return;
+      const txt = await readSource('Assignment', 'ASSIGNMENT');
+      const owners = txt ? parseAssignments(txt) : {};
+      const complete = ALL_TEAMS.every(t => owners[t]);
+      if (complete) {
+        const filled = slotsFromOwners(owners);
+        PEOPLE.forEach(p => { table[p] = filled[p]; });
+        drawLocked = true;
+        curRound = 'Round 2';
+        advancePending = null;
+        winnerRegions = new Set();
+        nameEl.textContent = 'Draw complete';
+      } else if (drawLocked) {
+        PEOPLE.forEach(p => { table[p] = { wild: null, west: null, east: null }; });
+        drawLocked = false;
+        curRound = 'Round 1';
+        winnerRegions = new Set();
+        nameEl.textContent = '';
+      }
+      document.getElementById('reset').disabled = drawLocked;
+      applyRound();
+    }
+
+    const kspEl = document.getElementById('ksp');
+    const KSP_FOLDERS = ['darkflame', 'redyen', 'fabled', 'raven', 'atomz', 'metrospace', 'virginsama', 'subzero'];
+    const DD_IDS = { 'wukong': 'MonkeyKing', 'nunu': 'Nunu', 'nunu & willump': 'Nunu', 'renata glasc': 'Renata', "k'sante": 'KSante', 'leblanc': 'Leblanc', "bel'veth": 'Belveth', "rek'sai": 'RekSai' };
+    let ddVer = '15.1.1';
+    let kspProfiles = [];
+
+    fetch('https://ddragon.leagueoflegends.com/api/versions.json').then(r => r.json()).then(v => { if (v && v[0]) ddVer = v[0]; }).catch(() => {});
+
+    function champIcon(name) {
+      const key = DD_IDS[name.toLowerCase()] || name.replace(/'(\w)/g, (m, c) => c.toLowerCase()).replace(/[^A-Za-z]/g, '');
+      return 'https://ddragon.leagueoflegends.com/cdn/' + ddVer + '/img/champion/' + key + '.png';
+    }
+
+    function kEl(tag, cls, text) {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text !== undefined) e.textContent = text;
+      return e;
+    }
+
+    function kImg(folder, file, onFail) {
+      const img = document.createElement('img');
+      img.alt = '';
+      setImage(img, 'ksp/' + folder + '/' + file, onFail || (() => img.remove()));
+      return img;
+    }
+
+    function kArt(folder, n, cls) {
+      const box = kEl('div', 'kArt ' + cls);
+      box.appendChild(kImg(folder, String(n), () => box.remove()));
+      return box;
+    }
+
+    function roleIcon(role) {
+      const r = String(role || '').toLowerCase();
+      const label = /goat/.test(r) ? 'GOAT' : /top/.test(r) ? 'TOP' : /jun|jng/.test(r) ? 'JNG' : /mid/.test(r) ? 'MID' : /adc|bot|carry|marksman/.test(r) ? 'ADC' : /sup/.test(r) ? 'SUP' : null;
+      return label ? kEl('div', 'kRoleBg', label) : null;
+    }
+
+    function kPage(pr) {
+      const d = pr.data;
+      const name = d.username || pr.folder;
+      const page = kEl('section', 'kPage');
+      page.appendChild(kArt(pr.folder, pr.order[0], 'main'));
+      page.appendChild(kEl('div', 'kShade'));
+
+      const roleBg = roleIcon(d.role);
+      if (roleBg) page.appendChild(roleBg);
+
+      const fig = kEl('div', 'kFig');
+      const rk = kImg(pr.folder, 'rank');
+      rk.className = 'kRank';
+      fig.appendChild(rk);
+      const cut = kImg(pr.folder, 'portrait');
+      cut.className = 'kCut';
+      fig.appendChild(cut);
+      page.appendChild(fig);
+
+      const text = kEl('div', 'kText');
+      text.appendChild(kEl('div', 'kTag', 'KSP'));
+      const h = kEl('h1', 'kName');
+      h.appendChild(document.createTextNode(name.slice(0, -1)));
+      h.appendChild(kEl('i', '', name.slice(-1)));
+      text.appendChild(h);
+      if (d.quote) text.appendChild(kEl('blockquote', 'kQuote', d.quote));
+      page.appendChild(text);
+
+      const hofIdx = HOF_PLAYERS.findIndex(n => n.toLowerCase() === name.toLowerCase() || n.toLowerCase() === pr.folder.toLowerCase());
+      if (hofIdx >= 0) {
+        const col = kEl('div', 'kTeams');
+        Object.keys(HOF).sort().forEach(year => {
+          const team = HOF[year][hofIdx];
+          if (!team) return;
+          const t = kEl('div', 'kTeam');
+          t.title = team + ' ' + year;
+          const img = document.createElement('img');
+          img.alt = team;
+          setImage(img, 'halloffame/' + year + '/' + (FILE_NAMES[team] || team.toLowerCase().replace(/[^a-z0-9]/g, '')), () => img.replaceWith(kEl('span', 'kTn', team)));
+          t.appendChild(img);
+          t.appendChild(kEl('span', '', year));
+          col.appendChild(t);
+        });
+        if (col.children.length) page.appendChild(col);
+      }
+
+      [1, 2].forEach(i => {
+        const side = kArt(pr.folder, pr.order[i], 'side s' + (i + 1));
+        side.addEventListener('click', () => {
+          [pr.order[0], pr.order[i]] = [pr.order[i], pr.order[0]];
+          const fresh = kPage(pr);
+          fresh.style.animation = 'none';
+          page.replaceWith(fresh);
+        });
+        page.appendChild(side);
+      });
+      return page;
+    }
+
+    let kspCur = -1;
+
+    function showPlayer(i) {
+      if (i === kspCur) return;
+      const body = document.getElementById('kspBody');
+      body.querySelectorAll('.kPage, .kMsg').forEach(old => {
+        old.classList.add('leaving');
+        setTimeout(() => old.remove(), 450);
+      });
+      kspCur = i;
+      document.querySelectorAll('#kspList button').forEach((b, k) => b.classList.toggle('on', k === i));
+      const pr = kspProfiles[i];
+      if (!pr) return;
+      if (!pr.data) {
+        body.appendChild(kEl('div', 'kMsg', "Can't read ksp/" + pr.folder + "/description.json. Start the app with run.py, or add a description.js next to it if you open index.html directly."));
+        return;
+      }
+      body.appendChild(kPage(pr));
+      playKspMusic(pr.folder);
+    }
+
+    function renderProfile() {
+      const list = document.getElementById('kspList');
+      list.innerHTML = '';
+      kspProfiles.forEach((pr, i) => {
+        const b = document.createElement('button');
+        b.textContent = (pr.data && pr.data.username) || pr.folder;
+        b.addEventListener('click', () => showPlayer(i));
+        list.appendChild(b);
+      });
+      document.getElementById('kspBody').innerHTML = '';
+      const keep = kspCur;
+      kspCur = -1;
+      showPlayer(keep >= 0 && keep < kspProfiles.length ? keep : 0);
+    }
+
+    async function readProfile(folder) {
+      const base = 'ksp/' + folder + '/description';
+      let txt = await readText(base + '.json');
+      if (txt === null) txt = await loadScriptVar(base + '.js', 'KSP_' + folder.toUpperCase());
+      if (txt === null) return null;
+      try { return JSON.parse(txt); } catch (e) { return null; }
+    }
+
+    async function loadProfiles() {
+      kspProfiles = await Promise.all(KSP_FOLDERS.map(async folder => ({ folder, order: [1, 2, 3], data: await readProfile(folder) })));
+      renderProfile();
+    }
+
+    const KSP_VOL = 0.3;
+    const kspAudio = {};
+    let kspPlaying = null;
+
+    const KSP_AUDIO_EXTS = ['mp3', 'm4a'];
+
+    function kspSrc(a) { return 'ksp/' + a._folder + '/music.' + KSP_AUDIO_EXTS[a._ext]; }
+
+    function kspTrack(folder) {
+      if (!kspAudio[folder]) {
+        const a = new Audio();
+        a._folder = folder;
+        a._ext = 0;
+        a.loop = true;
+        a.volume = 0;
+        a.muted = music.muted;
+        a.src = kspSrc(a);
+        kspAudio[folder] = a;
+      }
+      return kspAudio[folder];
+    }
+
+    function kspStart(a) {
+      a.currentTime = 0;
+      a.volume = 0;
+      const p = a.play();
+      if (!p || !p.then) return;
+      p.then(() => {
+        if (kspPlaying !== a || !kspEl.classList.contains('show')) { a.pause(); return; }
+        fade(music, 0, XFADE_MS, () => { if (kspPlaying) music.pause(); });
+        fade(a, KSP_VOL, XFADE_MS);
+      }).catch(err => {
+        if (kspPlaying !== a) return;
+        if (!(err && err.name === 'NotAllowedError') && a._ext < KSP_AUDIO_EXTS.length - 1) {
+          a._ext++;
+          a.src = kspSrc(a);
+          a.load();
+          kspStart(a);
+        } else {
+          a._ext = 0;
+          a.src = kspSrc(a);
+          kspPlaying = null;
+        }
+      });
+    }
+
+    function playKspMusic(folder) {
+      const a = kspTrack(folder);
+      if (kspPlaying === a) return;
+      if (kspPlaying) {
+        const old = kspPlaying;
+        fade(old, 0, XFADE_MS, () => { if (old !== kspPlaying) old.pause(); });
+      }
+      kspPlaying = a;
+      kspStart(a);
+    }
+
+    function stopKspMusic() {
+      const a = kspPlaying;
+      if (!a) return;
+      kspPlaying = null;
+      fade(a, 0, XFADE_MS, () => { if (kspPlaying !== a) a.pause(); });
+      music.currentTime = 0;
+      music.volume = 0;
+      const p = music.play();
+      if (p && p.catch) p.catch(() => {});
+      fade(music, THEME_VOL, XFADE_MS);
+    }
+
+    function openKsp() {
+      kspEl.classList.add('show');
+      loadProfiles();
+    }
+    function closeKsp() {
+      if (!kspEl.classList.contains('show')) return;
+      kspEl.classList.remove('show');
+      stopKspMusic();
+    }
+    document.getElementById('kspBtn').addEventListener('click', openKsp);
+    document.getElementById('kspBack').addEventListener('click', closeKsp);
+
+    const startEl = document.getElementById('start');
+    const hofEl = document.getElementById('hof');
+    setImage(document.getElementById('hofIcon'), 'visuals/trophy_worlds', () => { document.getElementById('hofIcon').style.display = 'none'; });
+
+    let startTimer = null;
+
+    function dismissStart() {
+      if (startEl.classList.contains('hide') || kspEl.classList.contains('show') || hofEl.classList.contains('show') || brkEl.classList.contains('show') || swEl.classList.contains('show') || koEl.classList.contains('show')) return;
+      startEl.classList.add('hide');
+      checkLock();
+      clearTimeout(startTimer);
+      startTimer = setTimeout(() => { startEl.style.display = 'none'; }, 1300);
+    }
+
+    function showStart() {
+      clearTimeout(startTimer);
+      startEl.style.display = '';
+      void startEl.offsetWidth;
+      startEl.classList.remove('hide');
+    }
+    startEl.addEventListener('click', e => { if (!e.target.closest('#hofBtn, #brkBtn, #kspBtn')) dismissStart(); });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { closeKsp(); closeHof(); closeBracket(); closeSwiss(); closeKnockout(); }
+      else dismissStart();
+    });
+    document.getElementById('hofBtn').addEventListener('click', openHof);
+    document.getElementById('hofBack').addEventListener('click', closeHof);
+    document.getElementById('backBtn').addEventListener('click', showStart);
 
     const music = new Audio('sounds/theme.mp3');
     music.loop = true;
-    music.volume = 0.4;
+    const THEME_VOL = 0.25;
+    const HOF_VOL = 0.25;
+    music.volume = THEME_VOL;
+    const hofMusic = new Audio('sounds/hof.mp3');
+    hofMusic.loop = true;
+    hofMusic.volume = 0;
+    let hofOpen = false;
+
+    const smooth = t => t * t * (3 - 2 * t);
+    const XFADE_MS = 2200;
+    let swappedToHof = false;
+
+    function fade(audio, target, ms, done) {
+      cancelAnimationFrame(audio._fade);
+      const from = audio.volume;
+      const t0 = performance.now();
+      const step = now => {
+        const t = Math.min((now - t0) / ms, 1);
+        audio.volume = Math.min(1, Math.max(0, from + (target - from) * smooth(t)));
+        if (t < 1) { audio._fade = requestAnimationFrame(step); }
+        else if (done) { done(); }
+      };
+      audio._fade = requestAnimationFrame(step);
+    }
+
+    function openHof() {
+      hofEl.classList.add('show');
+      hofOpen = true;
+      hofMusic.currentTime = 0;
+      hofMusic.volume = 0;
+      const p = hofMusic.play();
+      if (p && p.then) {
+        p.then(() => {
+          if (!hofOpen) { hofMusic.pause(); return; }
+          swappedToHof = true;
+          fade(music, 0, XFADE_MS, () => { if (hofOpen) music.pause(); });
+          fade(hofMusic, HOF_VOL, XFADE_MS);
+        }).catch(() => {});
+      }
+    }
+
+    function closeHof() {
+      if (!hofOpen) return;
+      hofOpen = false;
+      hofEl.classList.remove('show');
+      if (!swappedToHof) return;
+      swappedToHof = false;
+      fade(hofMusic, 0, XFADE_MS, () => { if (!hofOpen) hofMusic.pause(); });
+      music.currentTime = 0;
+      music.volume = 0;
+      const p = music.play();
+      if (p && p.catch) p.catch(() => {});
+      fade(music, THEME_VOL, XFADE_MS);
+    }
+
     const muteBtn = document.getElementById('mute');
     const unlockEvents = ['click', 'keydown', 'touchstart'];
 
     function startMusic() {
+      if (hofOpen) return;
       const p = music.play();
       if (p && p.then) {
         p.then(() => unlockEvents.forEach(e => document.removeEventListener(e, startMusic))).catch(() => {});
@@ -749,13 +2110,17 @@
     startMusic();
 
     muteBtn.addEventListener('click', () => {
-      music.muted = !music.muted;
-      muteBtn.textContent = music.muted ? '🔇' : '🔊';
+      const m = !music.muted;
+      music.muted = m;
+      hofMusic.muted = m;
+      Object.values(kspAudio).forEach(a => { a.muted = m; });
+      muteBtn.textContent = m ? '🔇' : '🔊';
     });
 
     renderTable();
     renderPool();
     renderPairsPanel();
+    checkLock();
   </script>
 </body>
 </html>
