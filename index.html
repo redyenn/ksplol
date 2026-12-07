@@ -216,6 +216,7 @@
     #brkCanvas .tm { font-size: 24px; font-weight: 700; letter-spacing: .04em; line-height: 1.05; }
     #brkCanvas .ow { font-size: 15px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #brkCanvas .tbd .tm { opacity: .35; }
+    #brkCanvas .bo, #koCanvas .bo { display: none; }
     #brkCanvas .bo { flex: none; font-size: 13px; font-weight: 700; letter-spacing: .1em; padding: 3px 8px; color: #f3a6c4; border: 1px solid rgba(243, 166, 196, .4); }
     #brkNote:not(:empty) { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); padding: 8px 20px; font-weight: 600; letter-spacing: .06em;
                            background: var(--panel); border: 1px solid var(--gold-d); color: var(--cream); }
@@ -307,7 +308,6 @@
     #brkCanvas .slot.win, #koCanvas .slot.win { background: linear-gradient(90deg, rgba(232, 207, 142, .24), rgba(232, 207, 142, 0) 75%); box-shadow: inset 4px 0 0 var(--gold); }
     #brkCanvas .slot.win .tile { box-shadow: 0 0 0 3px var(--gold); }
     #brkCanvas .slot.win .tm, #koCanvas .slot.win .tm { color: var(--gold); }
-    #brkCanvas .slot.win .tm::after, #koCanvas .slot.win .tm::after { content: '\2713'; margin-left: 8px; font-size: .8em; }
     #brkCanvas .slot.win .sc, #koCanvas .slot.win .sc { color: #15171b; background: var(--gold); border-color: var(--gold); }
     #brkCanvas .slot.lose { opacity: .42; }
     .pagePhoto { position: fixed; top: 0; right: 0; bottom: 0; width: 50vw; z-index: 0; overflow: hidden; pointer-events: none; }
@@ -387,6 +387,15 @@
     .kName i { font-style: normal; color: var(--pink); }
     .kQuote { margin: 0; max-width: 14vw; font: 600 clamp(1.1rem, 1.5vw, 1.45rem)/1.35 'Rajdhani', sans-serif; font-style: italic; color: #ffe3f1; text-shadow: 0 2px 10px rgba(0, 0, 0, .6); }
     .kTeams { right: 2.2vw; top: 0; bottom: 0; z-index: 4; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2.2vh; padding-left: 1.3vw; animation: kspUp .8s cubic-bezier(.2, .7, .2, 1) .3s both; }
+    .kTeams:empty { display: none; }
+    .kCol { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2.2vh; }
+    .kNow { position: absolute; left: 56vw; width: 22vw; bottom: 3vh; z-index: 5; display: flex; flex-wrap: wrap; justify-content: space-around; align-items: flex-end; row-gap: 1.2vh; animation: kspUp .8s cubic-bezier(.2, .7, .2, 1) .4s both; }
+    .kNow .kHd { flex: 0 0 100%; text-align: center; font-size: 1.5rem; margin: 0; }
+    .kNow .kTeam img { height: 11.5vh; max-width: 13vh; }
+    .kHd { font: 700 .9rem/1 'Rajdhani', sans-serif; letter-spacing: .3em; color: var(--pink); text-shadow: 0 1px 6px rgba(0, 0, 0, .8); margin-bottom: .4vh; }
+    .kTeam.out img { filter: grayscale(1) brightness(.9) opacity(.75); }
+    .kTeam.out:hover img { transform: none; }
+    .kTeam.out span { opacity: .7; text-decoration: line-through; }
     .kTeams::before { content: ''; position: absolute; left: 0; top: 12%; bottom: 12%; width: 3px; border-radius: 3px; background: linear-gradient(to bottom, rgba(255, 70, 162, 0), var(--pink) 20%, var(--pink) 80%, rgba(255, 70, 162, 0)); }
     .kTeam { display: flex; flex-direction: column; align-items: center; gap: 3px; }
     .kTeam img { height: 8.5vh; width: auto; max-width: 11vh; object-fit: contain; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .6)); transition: transform .3s cubic-bezier(.2, .7, .2, 1); }
@@ -1795,6 +1804,34 @@
       return 'https://ddragon.leagueoflegends.com/cdn/' + ddVer + '/img/champion/' + key + '.png';
     }
 
+    async function loadTeamStatus() {
+      const [as, pi, sw, ko] = await Promise.all([readSource('Assignment', 'ASSIGNMENT'), readSource('PlayIn', 'PLAYIN'), readSource('Swiss', 'SWISS'), readSource('Knockout', 'KNOCKOUT')]);
+      const owners = parseAssignments(as || '');
+      const out = new Set();
+      const nm = (pair, k) => canonTeam(pair[k] || '');
+      const lost = (pair, k) => { const s = pair.sc || [0, 0]; return s[0] !== s[1] && s[k] < s[1 - k]; };
+      const playin = parsePlayIn(pi || '');
+      const piLoss = {};
+      [1, 2, 3].forEach(r => (playin[r] || []).forEach(pair => [0, 1].forEach(k => { const t = nm(pair, k); if (t && lost(pair, k)) piLoss[t] = (piLoss[t] || 0) + 1; })));
+      Object.keys(piLoss).forEach(t => { if (piLoss[t] >= 2) out.add(t); });
+      const swd = parseSwiss(sw || '');
+      ['0-3', '1-3', '2-3'].forEach(key => (swd[key] || []).forEach(t => { t = canonTeam(t); if (t) out.add(t); }));
+      const kod = parseKnockout(ko || '');
+      const stages = ['qf', 'sf', 'f'];
+      stages.forEach((s, i) => {
+        const nxt = i < 2 ? new Set((kod[stages[i + 1]] || []).flat().map(canonTeam).filter(Boolean)) : null;
+        const champ = canonTeam(kod.champ || '');
+        (kod[s] || []).forEach(pair => {
+          const a = nm(pair, 0), b = nm(pair, 1);
+          if (a && lost(pair, 0)) out.add(a);
+          if (b && lost(pair, 1)) out.add(b);
+          if (nxt) { if (nxt.has(a) && b && !nxt.has(b)) out.add(b); if (nxt.has(b) && a && !nxt.has(a)) out.add(a); }
+          else if (champ) { if (a && a !== champ) out.add(a); if (b && b !== champ) out.add(b); }
+        });
+      });
+      return { owners, out };
+    }
+
     function kEl(tag, cls, text) {
       const e = document.createElement(tag);
       if (cls) e.className = cls;
@@ -1849,9 +1886,36 @@
       if (d.quote) text.appendChild(kEl('blockquote', 'kQuote', d.quote));
       page.appendChild(text);
 
+      const wrap = kEl('div', 'kTeams');
+      page.appendChild(wrap);
+      loadTeamStatus().then(st => {
+        const me = [name, pr.folder].map(n => n.toLowerCase());
+        const slots = slotsFromOwners(st.owners);
+        const key = PEOPLE.find(p => me.includes(p.toLowerCase()));
+        const s = key && slots[key];
+        const mine = s ? [s.east, s.west, s.wild].filter(Boolean) : [];
+        if (!mine.length) return;
+        const now = kEl('div', 'kNow');
+        now.appendChild(kEl('div', 'kHd', '2026'));
+        mine.forEach(team => {
+          const t = kEl('div', 'kTeam' + (st.out.has(team) ? ' out' : ''));
+          t.title = team + (st.out.has(team) ? ' (eliminated)' : '');
+          const rd = teamRoundOf(team);
+          if (rd) {
+            const img = document.createElement('img');
+            img.alt = team;
+            setImage(img, logoUrlFor(rd, team), () => img.replaceWith(kEl('span', 'kTn', team)));
+            t.appendChild(img);
+          } else t.appendChild(kEl('span', 'kTn', team));
+          t.appendChild(kEl('span', '', team));
+          now.appendChild(t);
+        });
+        page.appendChild(now);
+      });
+
       const hofIdx = HOF_PLAYERS.findIndex(n => n.toLowerCase() === name.toLowerCase() || n.toLowerCase() === pr.folder.toLowerCase());
       if (hofIdx >= 0) {
-        const col = kEl('div', 'kTeams');
+        const col = kEl('div', 'kCol');
         Object.keys(HOF).sort().forEach(year => {
           const team = HOF[year][hofIdx];
           if (!team) return;
@@ -1864,7 +1928,7 @@
           t.appendChild(kEl('span', '', year));
           col.appendChild(t);
         });
-        if (col.children.length) page.appendChild(col);
+        if (col.children.length) wrap.appendChild(col);
       }
 
       [1, 2].forEach(i => {
